@@ -31,7 +31,7 @@ These functions are used to drive the `generateBarcode()` function to generate s
 # Program Structure
 
 This program has the following files:
-- **./Dockerfile.java** - This shows how to build and run the barcode testing program within Docker. 
+- **./Dockerfile.javalang** - This shows how to build and run the barcode testing program within Docker. 
 - **./java/Main.java**  - This is the main file for the Java.
 - **./README.md** - This contains the instructions for using this repository in Markdown.
 - **./LICENSE.md** - This file contains the license for using the software in this repository. 
@@ -44,7 +44,7 @@ After downloading the files, go to the top of that file tree. e.g.  `~/code/punc
 ```
 cd ~/code/punchh_barcode_generator
 
-docker build -t punchh/barcode_generator -f Dockerfile.java .
+docker build -t punchh/barcode_generator -f Dockerfile.javalang .
 
 docker run punchh/barcode_generator
 ```
