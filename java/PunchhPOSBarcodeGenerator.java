@@ -6,11 +6,18 @@ import java.util.Map;
  * 
  * @author Rahul Aurora (PAR Punchh)
  * 
- *         This application generate PAR Punchh POS Barcodes without parity bits
- *         It supports all POS Map types - Map 1, Map 2, Map 3 and Map 1 Short
- *         (Aloha Secure)
+ * This application generate PAR Punchh POS Barcodes without parity bits
+ * It supports all POS Map types - Map 1, Map 2, Map 3 and Map 1 Short
+ * (Aloha Secure)
  *
  * @version 1.0
+ * For permissions or other questions, please contact:
+ * PAR Technology Corporation
+ * 8383 Seneca Turnpike, Suite 3
+ * New Hartford, New York 13413
+ * (315) 738-0600
+ * legal@partech.com
+ * Copyright © 2024 PAR Technology Corporation. All rights reserved.
  */
 public class PunchhPOSBarcodeGenerator {
 	private int locationShortKey;
