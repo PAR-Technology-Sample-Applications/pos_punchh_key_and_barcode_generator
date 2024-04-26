@@ -31,9 +31,13 @@ cd ~/code/punchh_barcode_generator
 
 docker build -t punchh/barcode_generator -f Dockerfile.javalang .
 
-docker run punchh/barcode_generator
+docker run --name punchh_barcode_generator punchh/barcode_generator
+
+docker logs punchh_barcode_generator
+
+docker container rm punchh_barcode_generator
 ```
-The first command goes to the correct directory, the second command builds the docker image, and the third command runs the barcode generator. 
+The first command goes to the correct directory, the second command builds the docker image, the third command runs the barcode generator, the fourth inspects the logs of the container which logs the output of the barcode generator progeram, and the fifth command removes the container once you're done with it. 
 
 You can go into the method `PunchhPOSBarcodeGenerator::main()` on line 28-ish and modify 
 - the location key,

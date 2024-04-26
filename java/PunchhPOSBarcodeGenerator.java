@@ -6,11 +6,11 @@ import java.util.Map;
  * 
  * @author Rahul Aurora (PAR Punchh)
  * 
- * This application generate PAR Punchh POS Barcodes without parity bits
- * It supports all POS Map types - Map 1, Map 2, Map 3 and Map 1 Short
- * (Aloha Secure)
+ * This application generates PAR Punchh POS Barcodes without parity bits
+ * It supports all POS Map types - Map 1, Map 2, Map 3 and Map 1 Short (Aloha Secure)
  *
- * @version 1.0
+ * @version v2024.04.26
+ * 
  * For permissions or other questions, please contact:
  * PAR Technology Corporation
  * 8383 Seneca Turnpike, Suite 3
@@ -21,7 +21,7 @@ import java.util.Map;
  */
 public class PunchhPOSBarcodeGenerator {
 	private int locationShortKey;
-	private int checkNumber;
+	private long checkNumber;
 	private long salt;
 	private HashMap<String, int[]> posMap;
 
@@ -35,31 +35,24 @@ public class PunchhPOSBarcodeGenerator {
 		barcodeGenerator.setLocationShortKey(6979);
 
 		// Substitute with merchant specific unique check/transaction identifier
-		// No limit on size as such (will be truncated to 16 bits if it exceeds it)
-		barcodeGenerator.setCheckNumber(7521075);
+		// No limit on size as such (will be truncated to 15 bits if it exceeds it)
+		barcodeGenerator.setCheckNumber(6502L);
 
-		// To avoid barcode collison, we recommend using a salt that increases
-		// monotonically once every day
+		// To avoid barcode collision, we recommend using a salt that increases
+		// 	monotonically once every day
 		// By default, epoch since 1970-01-01 is used. You may choose a difference time
-		// frame e.g. 2024-01-01
-		// The salt will recycle once every 64 days for Map Type 1-3. For Map Type 1
-		// Short, this will be every 8 days.
-		// We do not recommend resetting check number daily when using POS Type Map 1
-		// Short (11 bit)
+		// 	frame e.g. 2024-01-01
+		// The salt should recycle once every 128 days for all map types
 		barcodeGenerator.setSalt(getDefaultSalt());
 
-		// A combination of the check number and salt is used to avoid barcode number
-		// collision
+		// A combination of the check number and salt is used to avoid barcode number collision
 		// If check numbering is reset daily, then the salt should also be incremented
-		// exactly once a day to eliminate collision for 64 days
-		// If check numbering is not reset daily (and uses the full 16 bits of the check
-		// number),
-		// then increasing the salt monotonically once day will likely eliminate barcode
-		// collisions entirely
+		// 	exactly once a day to eliminate collision for 64 days
+		// If check numbering is not reset daily (and uses the full 15 bits of the check
+		// 	number), then increasing the salt monotonically once day will likely eliminate barcode collisions entirely
 
-		// Initialize Punchh POS Type - Must be one of MAP Type 1, 2 or 3 or Type 1
-		// Short
-		barcodeGenerator.setPosMap(getPosMapType1Short());
+		// Initialize Punchh POS Type - Must be one of MAP Type 1, 2 or 3 or Type 1 Short
+		barcodeGenerator.setPosMap(getPosMapType2());
 
 		// Invoke barcode generation method
 		long posBarcode = barcodeGenerator.generateBarcode();
@@ -99,7 +92,7 @@ public class PunchhPOSBarcodeGenerator {
 		System.out.println("Decimal value of epoch is " + randomLayoutDateDecimal + "\n");
 
 		// Reduce bit size to CHECK_BIT_SIZE
-		String checkIdBinaryString = Long.toBinaryString(checkNumber);
+		String checkIdBinaryString = padLeadingZeros(Long.toBinaryString(getCheckNumber()), getCheckNumberLayout().length);
 		System.out.println("Original checkId string is " + checkIdBinaryString);
 		System.out.println("Original checkId string length is " + checkIdBinaryString.length());
 
@@ -290,12 +283,12 @@ public class PunchhPOSBarcodeGenerator {
 	 * @param arr2
 	 * @return
 	 */
-	private int[] concatArrays(int[] arr1, int[] arr2) {
-		int[] result = new int[arr1.length + arr2.length];
-		System.arraycopy(arr1, 0, result, 0, arr1.length);
-		System.arraycopy(arr2, 0, result, arr1.length, arr2.length);
-		return result;
-	}
+//	private int[] concatArrays(int[] arr1, int[] arr2) {
+//		int[] result = new int[arr1.length + arr2.length];
+//		System.arraycopy(arr1, 0, result, 0, arr1.length);
+//		System.arraycopy(arr2, 0, result, arr1.length, arr2.length);
+//		return result;
+//	}
 
 	/**
 	 * @return the locationShortKey
@@ -314,14 +307,14 @@ public class PunchhPOSBarcodeGenerator {
 	/**
 	 * @return the checkNumber
 	 */
-	public int getCheckNumber() {
+	public long getCheckNumber() {
 		return checkNumber;
 	}
 
 	/**
 	 * @param checkNumber the checkNumber to set
 	 */
-	public void setCheckNumber(int checkNumber) {
+	public void setCheckNumber(long checkNumber) {
 		this.checkNumber = checkNumber;
 	}
 
@@ -357,27 +350,28 @@ public class PunchhPOSBarcodeGenerator {
 	 * @return the barcodeLength
 	 */
 	public int[] getBarcodeLength() {
-		return getPosMap().get("BARCODE_LENGTH");
+		return getPosMap().get(BARCODE_LENGTH);
 	}
 
 	private int[] getRandomLayout() {
-		return this.getPosMap().get("RANDOM_LAYOUT");
+		return this.getPosMap().get(RANDOM_LAYOUT);
 	}
 
 	private int[] getCheckNumberLayout() {
-		return this.getPosMap().get("CHECK_NUMBER_LAYOUT");
+		return this.getPosMap().get(CHECK_NUMBER_LAYOUT);
 	}
 
 	private int[] getChecksumLayout() {
-		return this.getPosMap().get("CHECKSUM_LAYOUT");
+		return this.getPosMap().get(CHECKSUM_LAYOUT);
 	}
 
 	private int[] getLocationLayout() {
-		return this.getPosMap().get("LOCATION_LAYOUT");
+		return this.getPosMap().get(LOCATION_LAYOUT);
 	}
 
 	private int[] getFullRLayout() {
-		return concatArrays(getCheckNumberLayout(), getRandomLayout());
+		//return concatArrays(getCheckNumberLayout(), getRandomLayout());
+		return this.getPosMap().get(FULL_R_LAYOUT);
 	}
 
 	/**
@@ -408,7 +402,13 @@ public class PunchhPOSBarcodeGenerator {
 		return POS_MAP_TYPE_3;
 
 	}
-
+	
+	private static final String BARCODE_LENGTH = "BARCODE_LENGTH";
+	private static final String LOCATION_LAYOUT = "LOCATION_LAYOUT";
+	private static final String CHECKSUM_LAYOUT = "CHECKSUM_LAYOUT";
+	private static final String FULL_R_LAYOUT = "FULL_R_LAYOUT";
+	private static final String RANDOM_LAYOUT = "RANDOM_LAYOUT";
+	private static final String CHECK_NUMBER_LAYOUT = "CHECK_NUMBER_LAYOUT";
 	private static final int[] BARCODE_LENGTH_11 = { 11 };
 	private static final int[] BARCODE_LENGTH_12 = { 12 };
 
@@ -417,19 +417,19 @@ public class PunchhPOSBarcodeGenerator {
 	 **/
 	private static final Map<String, int[]> POS_MAP_TYPE_1 = new HashMap<>();
 
-	private static final int[] MAP_TYPE_1_CHECK_NUMBER_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28,
-			30 };
+	private static final int[] MAP_TYPE_1_CHECK_NUMBER_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28 };
+	private static final int[] MAP_TYPE_1_RANDOM_LAYOUT = { 30, 32, 34, 35, 36, 37, 38 };
+	private static final int[] MAP_TYPE_1_FULL_R_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 35, 36, 37, 38 };
 	private static final int[] MAP_TYPE_1_CHECKSUM_LAYOUT = { 1, 11, 17, 25 };
-	private static final int[] MAP_TYPE_1_LOCATION_LAYOUT = { 3, 5, 7, 9, 13, 15, 19, 21, 23, 27, 29, 31, 33 }; // Short
-																												// Key
-	private static final int[] MAP_TYPE_1_RANDOM_LAYOUT = { 32, 34, 35, 36, 37, 38 };
+	private static final int[] MAP_TYPE_1_LOCATION_LAYOUT = { 3, 5, 7, 9, 13, 15, 19, 21, 23, 27, 29, 31, 33 }; // Short Key
 
 	static {
-		POS_MAP_TYPE_1.put("CHECK_NUMBER_LAYOUT", MAP_TYPE_1_CHECK_NUMBER_LAYOUT);
-		POS_MAP_TYPE_1.put("CHECKSUM_LAYOUT", MAP_TYPE_1_CHECKSUM_LAYOUT);
-		POS_MAP_TYPE_1.put("LOCATION_LAYOUT", MAP_TYPE_1_LOCATION_LAYOUT);
-		POS_MAP_TYPE_1.put("RANDOM_LAYOUT", MAP_TYPE_1_RANDOM_LAYOUT);
-		POS_MAP_TYPE_1.put("BARCODE_LENGTH", BARCODE_LENGTH_12);
+		POS_MAP_TYPE_1.put(CHECK_NUMBER_LAYOUT, MAP_TYPE_1_CHECK_NUMBER_LAYOUT);
+		POS_MAP_TYPE_1.put(RANDOM_LAYOUT, MAP_TYPE_1_RANDOM_LAYOUT);
+		POS_MAP_TYPE_1.put(FULL_R_LAYOUT, MAP_TYPE_1_FULL_R_LAYOUT);
+		POS_MAP_TYPE_1.put(CHECKSUM_LAYOUT, MAP_TYPE_1_CHECKSUM_LAYOUT);
+		POS_MAP_TYPE_1.put(LOCATION_LAYOUT, MAP_TYPE_1_LOCATION_LAYOUT);
+		POS_MAP_TYPE_1.put(BARCODE_LENGTH, BARCODE_LENGTH_12);
 	}
 	/** END **/
 
@@ -438,19 +438,20 @@ public class PunchhPOSBarcodeGenerator {
 	 **/
 	private static final Map<String, int[]> POS_MAP_TYPE_1_SHORT = new HashMap<>();
 
-	private static final int[] MAP_TYPE_1_SHORT_CHECK_NUMBER_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24,
-			26, 28, 30 };
+	private static final int[] MAP_TYPE_1_SHORT_CHECK_NUMBER_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22 };
+	private static final int[] MAP_TYPE_1_SHORT_RANDOM_LAYOUT = { 24, 26, 28, 30, 32, 34, 35 };
+	private static final int[] MAP_TYPE_1_SHORT_FULL_R_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 35 };
 	private static final int[] MAP_TYPE_1_SHORT_CHECKSUM_LAYOUT = { 1, 11, 17, 25 };
-	private static final int[] MAP_TYPE_1_SHORT_LOCATION_LAYOUT = { 3, 5, 7, 9, 13, 15, 19, 21, 23, 27, 29, 31, 33 }; // Short
-																														// Key
-	private static final int[] MAP_TYPE_1_SHORT_RANDOM_LAYOUT = { 32, 34, 35 };
+	private static final int[] MAP_TYPE_1_SHORT_LOCATION_LAYOUT = { 3, 5, 7, 9, 13, 15, 19, 21, 23, 27, 29, 31, 33 }; // Short Key
+	
 
 	static {
-		POS_MAP_TYPE_1_SHORT.put("CHECK_NUMBER_LAYOUT", MAP_TYPE_1_SHORT_CHECK_NUMBER_LAYOUT);
-		POS_MAP_TYPE_1_SHORT.put("CHECKSUM_LAYOUT", MAP_TYPE_1_SHORT_CHECKSUM_LAYOUT);
-		POS_MAP_TYPE_1_SHORT.put("LOCATION_LAYOUT", MAP_TYPE_1_SHORT_LOCATION_LAYOUT);
-		POS_MAP_TYPE_1_SHORT.put("RANDOM_LAYOUT", MAP_TYPE_1_SHORT_RANDOM_LAYOUT);
-		POS_MAP_TYPE_1_SHORT.put("BARCODE_LENGTH", BARCODE_LENGTH_11);
+		POS_MAP_TYPE_1_SHORT.put(CHECK_NUMBER_LAYOUT, MAP_TYPE_1_SHORT_CHECK_NUMBER_LAYOUT);
+		POS_MAP_TYPE_1_SHORT.put(RANDOM_LAYOUT, MAP_TYPE_1_SHORT_RANDOM_LAYOUT);
+		POS_MAP_TYPE_1_SHORT.put(FULL_R_LAYOUT, MAP_TYPE_1_SHORT_FULL_R_LAYOUT);
+		POS_MAP_TYPE_1_SHORT.put(CHECKSUM_LAYOUT, MAP_TYPE_1_SHORT_CHECKSUM_LAYOUT);
+		POS_MAP_TYPE_1_SHORT.put(LOCATION_LAYOUT, MAP_TYPE_1_SHORT_LOCATION_LAYOUT);
+		POS_MAP_TYPE_1_SHORT.put(BARCODE_LENGTH, BARCODE_LENGTH_11);
 	}
 	/** END **/
 
@@ -459,19 +460,19 @@ public class PunchhPOSBarcodeGenerator {
 	 **/
 	private static final Map<String, int[]> POS_MAP_TYPE_2 = new HashMap<>();
 
-	private static final int[] MAP_TYPE_2_CHECK_NUMBER_LAYOUT = { 0, 2, 4, 6, 8, 10, 13, 15, 16, 19, 20, 22, 23, 24, 26,
-			30 };
+	private static final int[] MAP_TYPE_2_CHECK_NUMBER_LAYOUT = { 0, 2, 4, 6, 8, 10, 13, 15, 16, 19, 20, 22, 23, 24, 26 };
+	private static final int[] MAP_TYPE_2_RANDOM_LAYOUT = { 30, 32, 34, 35, 36, 37, 38 };
+	private static final int[] MAP_TYPE_2_FULL_R_LAYOUT = { 0, 2, 4, 6, 8, 10, 13, 15, 16, 19, 20, 22, 23, 24, 26, 30, 32, 34, 35, 36, 37, 38 };
 	private static final int[] MAP_TYPE_2_CHECKSUM_LAYOUT = { 1, 12, 18, 27 };
-	private static final int[] MAP_TYPE_2_LOCATION_LAYOUT = { 3, 5, 7, 9, 11, 14, 17, 21, 25, 28, 29, 31, 33 }; // Short
-																												// Key
-	private static final int[] MAP_TYPE_2_RANDOM_LAYOUT = { 32, 34, 35, 36, 37, 38 };
+	private static final int[] MAP_TYPE_2_LOCATION_LAYOUT = { 3, 5, 7, 9, 11, 14, 17, 21, 25, 28, 29, 31, 33 }; // Short Key
 
 	static {
-		POS_MAP_TYPE_2.put("CHECK_NUMBER_LAYOUT", MAP_TYPE_2_CHECK_NUMBER_LAYOUT);
-		POS_MAP_TYPE_2.put("CHECKSUM_LAYOUT", MAP_TYPE_2_CHECKSUM_LAYOUT);
-		POS_MAP_TYPE_2.put("LOCATION_LAYOUT", MAP_TYPE_2_LOCATION_LAYOUT);
-		POS_MAP_TYPE_2.put("RANDOM_LAYOUT", MAP_TYPE_2_RANDOM_LAYOUT);
-		POS_MAP_TYPE_2.put("BARCODE_LENGTH", BARCODE_LENGTH_12);
+		POS_MAP_TYPE_2.put(CHECK_NUMBER_LAYOUT, MAP_TYPE_2_CHECK_NUMBER_LAYOUT);
+		POS_MAP_TYPE_2.put(RANDOM_LAYOUT, MAP_TYPE_2_RANDOM_LAYOUT);
+		POS_MAP_TYPE_2.put(FULL_R_LAYOUT, MAP_TYPE_2_FULL_R_LAYOUT);
+		POS_MAP_TYPE_2.put(CHECKSUM_LAYOUT, MAP_TYPE_2_CHECKSUM_LAYOUT);
+		POS_MAP_TYPE_2.put(LOCATION_LAYOUT, MAP_TYPE_2_LOCATION_LAYOUT);
+		POS_MAP_TYPE_2.put(BARCODE_LENGTH, BARCODE_LENGTH_12);
 	}
 
 	/** END **/
@@ -481,19 +482,19 @@ public class PunchhPOSBarcodeGenerator {
 	 **/
 	private static final Map<String, int[]> POS_MAP_TYPE_3 = new HashMap<>();
 
-	private static final int[] MAP_TYPE_3_CHECK_NUMBER_LAYOUT = { 0, 12, 14, 6, 18, 10, 13, 25, 16, 19, 29, 22, 23, 24,
-			26, 30 };
+	private static final int[] MAP_TYPE_3_CHECK_NUMBER_LAYOUT = { 0, 12, 14, 6, 18, 10, 13, 25, 16, 19, 29, 22, 23, 24, 26 };
+	private static final int[] MAP_TYPE_3_RANDOM_LAYOUT = { 30, 32, 34, 35, 36, 37, 38 };
+	private static final int[] MAP_TYPE_3_FULL_R_LAYOUT = { 0, 12, 14, 6, 18, 10, 13, 25, 16, 19, 29, 22, 23, 24, 26, 30, 32, 34, 35, 36, 37, 38 };															
 	private static final int[] MAP_TYPE_3_CHECKSUM_LAYOUT = { 1, 2, 8, 27 };
-	private static final int[] MAP_TYPE_3_LOCATION_LAYOUT = { 3, 5, 7, 9, 11, 4, 17, 21, 15, 28, 20, 31, 33 }; // Short
-																												// Key
-	private static final int[] MAP_TYPE_3_RANDOM_LAYOUT = { 32, 34, 35, 36, 37, 38 };
+	private static final int[] MAP_TYPE_3_LOCATION_LAYOUT = { 3, 5, 7, 9, 11, 4, 17, 21, 15, 28, 20, 31, 33 }; // Short Key
 
 	static {
-		POS_MAP_TYPE_3.put("CHECK_NUMBER_LAYOUT", MAP_TYPE_3_CHECK_NUMBER_LAYOUT);
-		POS_MAP_TYPE_3.put("CHECKSUM_LAYOUT", MAP_TYPE_3_CHECKSUM_LAYOUT);
-		POS_MAP_TYPE_3.put("LOCATION_LAYOUT", MAP_TYPE_3_LOCATION_LAYOUT);
-		POS_MAP_TYPE_3.put("RANDOM_LAYOUT", MAP_TYPE_3_RANDOM_LAYOUT);
-		POS_MAP_TYPE_3.put("BARCODE_LENGTH", BARCODE_LENGTH_12);
+		POS_MAP_TYPE_3.put(CHECK_NUMBER_LAYOUT, MAP_TYPE_3_CHECK_NUMBER_LAYOUT);
+		POS_MAP_TYPE_3.put(RANDOM_LAYOUT, MAP_TYPE_3_RANDOM_LAYOUT);
+		POS_MAP_TYPE_3.put(FULL_R_LAYOUT, MAP_TYPE_3_FULL_R_LAYOUT);
+		POS_MAP_TYPE_3.put(CHECKSUM_LAYOUT, MAP_TYPE_3_CHECKSUM_LAYOUT);
+		POS_MAP_TYPE_3.put(LOCATION_LAYOUT, MAP_TYPE_3_LOCATION_LAYOUT);
+		POS_MAP_TYPE_3.put(BARCODE_LENGTH, BARCODE_LENGTH_12);
 	}
 	/** END **/
 
