@@ -40,7 +40,7 @@ public class PunchhPOSBarcodeGenerator {
 
 		// To avoid barcode collision, we recommend using a salt that increases
 		// 	monotonically once every day
-		// By default, epoch since 1970-01-01 is used. You may choose a difference time
+		// By default, epoch since 1970-01-01 is used. You may choose a different time
 		// 	frame e.g. 2024-01-01
 		// The salt should recycle once every 128 days for all map types
 		barcodeGenerator.setSalt(getDefaultSalt());
@@ -58,7 +58,7 @@ public class PunchhPOSBarcodeGenerator {
 		long posBarcode = barcodeGenerator.generateBarcode();
 
 		System.out.println("\n--------------------***************---------------------------");
-		System.out.println("\nPAR POS Barcode (without parity bit) is " + posBarcode);
+		System.out.println("\nPAR Punchh POS Barcode (without parity bit) is " + posBarcode);
 		System.out.println("\n--------------------***************---------------------------");
 
 		/*************** FOR PARTNER DEVELOPERS - END *******************/
@@ -75,15 +75,15 @@ public class PunchhPOSBarcodeGenerator {
 	 */
 	public long generateBarcode() {
 		/** STEP 1: RBITS CALCULATION **/
-		// Get number of days since epoch
+		// Get salt (by default number of days since epoch 1970)
 		System.out.println("RBITS CALCULATION");
-		String daysFromEpochBinaryString = padLeadingZeros(Long.toBinaryString(getDaysSinceEpoch()),
+		String daysFromEpochBinaryString = padLeadingZeros(Long.toBinaryString(getSalt()),
 				getRandomLayout().length);
-		System.out.println("daysFromEpoch is " + getDaysSinceEpoch());
+		System.out.println("daysFromEpoch is " + getSalt());
 		System.out.println("daysFromEpochBinaryString is " + daysFromEpochBinaryString);
 		System.out.println("daysFromEpochBinaryString length is " + daysFromEpochBinaryString.length());
 
-		// Reduce bit size to RAND_DATE_BIT_SIZE
+		// Reduce bit size to RANDOM_LAYOUT length
 		String daysFromEpochBinaryStringTrimmed = daysFromEpochBinaryString.substring(
 				daysFromEpochBinaryString.length() - getRandomLayout().length, daysFromEpochBinaryString.length());
 		System.out.println("daysFromEpochBinaryStringTrimmed is " + daysFromEpochBinaryStringTrimmed);
@@ -91,7 +91,7 @@ public class PunchhPOSBarcodeGenerator {
 		long randomLayoutDateDecimal = Long.parseLong(daysFromEpochBinaryStringTrimmed, 2);
 		System.out.println("Decimal value of epoch is " + randomLayoutDateDecimal + "\n");
 
-		// Reduce bit size to CHECK_BIT_SIZE
+		// Reduce bit size to CHECK_NUMBER_LAYOUT length
 		String checkIdBinaryString = padLeadingZeros(Long.toBinaryString(getCheckNumber()), getCheckNumberLayout().length);
 		System.out.println("Original checkId string is " + checkIdBinaryString);
 		System.out.println("Original checkId string length is " + checkIdBinaryString.length());
@@ -277,12 +277,6 @@ public class PunchhPOSBarcodeGenerator {
 		System.out.println();
 	}
 	
-	/**
-	 * 
-	 * @param arr1
-	 * @param arr2
-	 * @return
-	 */
 //	private int[] concatArrays(int[] arr1, int[] arr2) {
 //		int[] result = new int[arr1.length + arr2.length];
 //		System.arraycopy(arr1, 0, result, 0, arr1.length);
@@ -290,65 +284,38 @@ public class PunchhPOSBarcodeGenerator {
 //		return result;
 //	}
 
-	/**
-	 * @return the locationShortKey
-	 */
 	public int getLocationShortKey() {
 		return locationShortKey;
 	}
 
-	/**
-	 * @param locationShortKey the locationShortKey to set
-	 */
 	public void setLocationShortKey(int locationShortKey) {
 		this.locationShortKey = locationShortKey;
 	}
 
-	/**
-	 * @return the checkNumber
-	 */
 	public long getCheckNumber() {
 		return checkNumber;
 	}
 
-	/**
-	 * @param checkNumber the checkNumber to set
-	 */
 	public void setCheckNumber(long checkNumber) {
 		this.checkNumber = checkNumber;
 	}
 
-	/**
-	 * @return the daysSince1970Jan1
-	 */
-	public long getDaysSinceEpoch() {
+	public long getSalt() {
 		return salt;
 	}
 
-	/**
-	 * @param daysSince1970Jan1 the daysSince1970Jan1 to set
-	 */
-	public void setSalt(long daysSinceEpoch) {
-		this.salt = daysSinceEpoch;
+	public void setSalt(long salt) {
+		this.salt = salt;
 	}
 
-	/**
-	 * @return the posMap
-	 */
 	public HashMap<String, int[]> getPosMap() {
 		return posMap;
 	}
 
-	/**
-	 * @param map the posMapType to set
-	 */
 	public void setPosMap(Map<String, int[]> map) {
 		this.posMap = (HashMap<String, int[]>) map;
 	}
 
-	/**
-	 * @return the barcodeLength
-	 */
 	public int[] getBarcodeLength() {
 		return getPosMap().get(BARCODE_LENGTH);
 	}
@@ -374,30 +341,18 @@ public class PunchhPOSBarcodeGenerator {
 		return this.getPosMap().get(FULL_R_LAYOUT);
 	}
 
-	/**
-	 * @return the posMapType1
-	 */
 	public static Map<String, int[]> getPosMapType1() {
 		return POS_MAP_TYPE_1;
 	}
 
-	/**
-	 * @return the posMapType1Short
-	 */
 	public static Map<String, int[]> getPosMapType1Short() {
 		return POS_MAP_TYPE_1_SHORT;
 	}
 
-	/**
-	 * @return the posMapType2
-	 */
 	public static Map<String, int[]> getPosMapType2() {
 		return POS_MAP_TYPE_2;
 	}
 
-	/**
-	 * @return the posMapType3
-	 */
 	public static Map<String, int[]> getPosMapType3() {
 		return POS_MAP_TYPE_3;
 
@@ -474,7 +429,6 @@ public class PunchhPOSBarcodeGenerator {
 		POS_MAP_TYPE_2.put(LOCATION_LAYOUT, MAP_TYPE_2_LOCATION_LAYOUT);
 		POS_MAP_TYPE_2.put(BARCODE_LENGTH, BARCODE_LENGTH_12);
 	}
-
 	/** END **/
 
 	/**
