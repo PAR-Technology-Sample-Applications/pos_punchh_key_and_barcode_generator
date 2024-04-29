@@ -100,6 +100,7 @@ public class PunchhPOSBarcodeGenerator {
                       System.out.println("These are the commands ");
                       System.out.println("   help - Get a list of possible commands");
                       System.out.println("   set check <check number> - set the check number. e.g. set check 55678 ");
+                      System.out.println("   generate - Generate a barcode with the current configuration ");
                       System.out.println("   set store <store number> - set the store number. e.g. set store 3179 ");
                       System.out.println("   set map <map>  - set the barcode map to one of map1, map1short, map2, or map3");
                       System.out.println("   exit ");
