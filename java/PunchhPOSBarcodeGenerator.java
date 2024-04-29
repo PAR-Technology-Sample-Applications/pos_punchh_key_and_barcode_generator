@@ -1,6 +1,7 @@
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Scanner;
 
 /**
  * 
@@ -62,6 +63,54 @@ public class PunchhPOSBarcodeGenerator {
 		System.out.println("\n--------------------***************---------------------------");
 
 		/*************** FOR PARTNER DEVELOPERS - END *******************/
+
+
+                Scanner stdin = new Scanner(System.in);  // Create a Scanner object
+                String command;
+                String[] splitCommand;
+
+                System.out.print("> ");
+                while (1==1) {
+                   command = stdin.nextLine();  // Read user input
+		   splitCommand = command.split(" ");
+
+                   if ( (splitCommand[0].equals("set")) && (splitCommand[1].equals("check"))) {
+                      if (splitCommand.length == 3) {
+                         barcodeGenerator.setCheckNumber(Long.parseLong(splitCommand[2]));
+                      }
+                   } else if (splitCommand[0].equals("generate")) {
+                         barcodeGenerator.generateBarcode();
+                   } else if ((splitCommand[0].equals("set")) && (splitCommand[1].equals("store"))) {
+                         barcodeGenerator.setLocationShortKey(Integer.parseInt(splitCommand[2]));
+                   } else if ((splitCommand[0].equals("set")) && (splitCommand[1].equals("map"))) {
+                      if (splitCommand.length == 3) {
+                         if (splitCommand[2].equals("map1")) {
+                            barcodeGenerator.setPosMap(getPosMapType1());
+                         } else if (splitCommand[2].equals("map1short")) {
+                            barcodeGenerator.setPosMap(getPosMapType1Short());
+                         } else if (splitCommand[2].equals("map2")) {
+                            barcodeGenerator.setPosMap(getPosMapType2());
+                         } else if (splitCommand[2].equals("map3")) {
+                            barcodeGenerator.setPosMap(getPosMapType3());
+                         }
+                      }
+
+
+                   } else if (splitCommand[0].equals("help")) {
+                      System.out.println("These are the commands ");
+                      System.out.println("   help - Get a list of possible commands");
+                      System.out.println("   set check <check number> - set the check number. e.g. set check 55678 ");
+                      System.out.println("   set store <store number> - set the store number. e.g. set store 3179 ");
+                      System.out.println("   set map <map>  - set the barcode map to one of map1, map1short, map2, or map3");
+                      System.out.println("   exit ");
+
+
+                   } else if (splitCommand[0].equals("exit")) {
+                      System.exit(0);
+                   }
+                   System.out.print("> ");
+                }
+
 	}
 
 	/**
@@ -151,7 +200,11 @@ public class PunchhPOSBarcodeGenerator {
 			}
 		}
 
-		System.out.println("FINAL BARCODE (in decimal) without parity bit:" + barcode);
+		System.out.println("For store: "+  String.valueOf(getLocationShortKey()) + 
+                                   ", check: "  +  Long.toString(getCheckNumber()) + 
+                                   ", map: " + getPosMapString() );
+		System.out.println("FINAL BARCODE (in decimal) without parity bit:" + barcode + "\n");
+
 		System.out.println("Final Barcode in binary:" + Long.toBinaryString(barcode));
 		System.out.println("Final Barcode length is:" + String.valueOf(barcode).length());
 		System.out.println("Final Barcode binary length is:" + Long.toBinaryString(barcode).length());
@@ -312,6 +365,19 @@ public class PunchhPOSBarcodeGenerator {
 		return posMap;
 	}
 
+        public String getPosMapString() {
+           if (this.posMap == POS_MAP_TYPE_2) {
+              return new String("map2");
+           } else if (this.posMap == POS_MAP_TYPE_1) {
+              return new String("map1");
+           } else if (this.posMap == POS_MAP_TYPE_1_SHORT ) {
+              return new String("map1short");
+           } else if (this.posMap == POS_MAP_TYPE_3) {
+              return new String("map3");
+           } else {
+              return new String("no such map");
+           }
+	}
 	public void setPosMap(Map<String, int[]> map) {
 		this.posMap = (HashMap<String, int[]>) map;
 	}

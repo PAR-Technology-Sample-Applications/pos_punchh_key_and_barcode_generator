@@ -31,7 +31,11 @@ cd ~/code/punchh_barcode_generator
 
 docker build -t punchh/barcode_generator -f Dockerfile.javalang .
 
-docker run --name punchh_barcode_generator punchh/barcode_generator
+docker run -i --name punchh_barcode_generator punchh/barcode_generator
+
+ OR
+
+docker run -i punchh/barcode_generator
 
 docker logs punchh_barcode_generator
 
