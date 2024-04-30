@@ -1,6 +1,6 @@
 # Punchh Barcode Generator
 
-This repository contains the code for the Punchh Barcode generator. Each barcode represents a fully paid receipt of the restaurant, and its generation is triggered by the Point of Sale (POS) system. These barcodes enable users of the Punchh API to execute proper Punchh checkins. 
+This repository contains the code for the Punchh Barcode generator. Each barcode represents a fully paid receipt of the restaurant, and its generation is triggered by the Point of Sale (POS) system. These barcodes enable users of the Punchh API to execute proper Punchh checkins for a Punchh POS integration.
 
 ## class PunchhPOSBarcodeGenerator
 
@@ -31,31 +31,18 @@ cd ~/code/punchh_barcode_generator
 
 docker build -t punchh/barcode_generator -f Dockerfile.javalang .
 
-docker run -i --name punchh_barcode_generator punchh/barcode_generator
+docker run -i --rm  punchh/barcode_generator
 
- OR
-
-docker run -i punchh/barcode_generator
-
-docker logs punchh_barcode_generator
-
-docker container rm punchh_barcode_generator
 ```
-The first command goes to the correct directory, the second command builds the docker image, the third command runs the barcode generator, the fourth inspects the logs of the container which logs the output of the barcode generator progeram, and the fifth command removes the container once you're done with it. 
+The first command goes to the correct directory, the second command builds the docker image, and the third command runs the program. 
 
-You can go into the method `PunchhPOSBarcodeGenerator::main()` on line 28-ish and modify 
-- the location key,
-- the check number,
-- the salt,
-- the POS map.
-
-to generate different barcodes. 
+The program is interactive, and there is a "help" command to show which commands can be run. 
 
 
 ## How To Use This Code In Your Program
 
 1. Copy the file `./java/PunchhPOSBarcodeGenerator.java` into your project.
-2. Edit the file and completely remove the method `public static void main()` on or about line 28.
+2. Edit the file and completely remove the method `public static void main()` on or about line 31.
 3. Use the class `PunchhPOSBarcodeGenerator` in your program. The function from step 2 shows how to use the class.
 4. Configure the
    - location short key - which you get from your Punchh business' web user interface, one per location;

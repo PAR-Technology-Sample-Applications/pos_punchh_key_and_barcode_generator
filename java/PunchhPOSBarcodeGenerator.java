@@ -6,11 +6,12 @@ import java.util.Scanner;
 /**
  * 
  * @author Rahul Aurora (PAR Punchh)
+ * @author Jay Godse (PAR Punchh)
  * 
  * This application generates PAR Punchh POS Barcodes without parity bits
  * It supports all POS Map types - Map 1, Map 2, Map 3 and Map 1 Short (Aloha Secure)
  *
- * @version v2024.04.26
+ * @version v2024.04.30
  * 
  * For permissions or other questions, please contact:
  * PAR Technology Corporation
@@ -26,8 +27,11 @@ public class PunchhPOSBarcodeGenerator {
 	private long salt;
 	private HashMap<String, int[]> posMap;
 
+        private static boolean debug; 
+
+        /***** This method shows how to use the PunchhPOSBarcodeGenerator class  *****/
+        /***** If you wish to use this class in your program, remove this method ****/
 	public static void main(String[] args) {
-		/*************** FOR PARTNER DEVELOPERS - START *****************/
 
 		PunchhPOSBarcodeGenerator barcodeGenerator = new PunchhPOSBarcodeGenerator();
 
@@ -58,54 +62,97 @@ public class PunchhPOSBarcodeGenerator {
 		// Invoke barcode generation method
 		long posBarcode = barcodeGenerator.generateBarcode();
 
-		System.out.println("\n--------------------***************---------------------------");
-		System.out.println("\nPAR Punchh POS Barcode (without parity bit) is " + posBarcode);
-		System.out.println("\n--------------------***************---------------------------");
-
-		/*************** FOR PARTNER DEVELOPERS - END *******************/
-
-
                 Scanner stdin = new Scanner(System.in);  // Create a Scanner object
                 String command;
                 String[] splitCommand;
+
+                System.out.println("\n--------------------***************---------------------------");
+                System.out.println("\nWelcome to the Punchh POS Barcode Generator Tool             \n\n ");
+                System.out.println("Typical Usage: \n------------------");
+		System.out.println("  > set map map1short");
+                System.out.println("  > set store 1187");
+                System.out.println("  > set check 22779  ");
+                System.out.println("  > generate 3 ");
+                System.out.println("\n .... this is the output.....\n");
+                System.out.println("  For store: 1187, check: 22779, map: map1short");
+                System.out.println("  PAR Punchh Barcode (without parity bit) is: 627236205");
+                System.out.println("  For store: 1187, check: 22780, map: map1short");
+                System.out.println("  PAR Punchh Barcode (without parity bit) is: 627236218");
+                System.out.println("  For store: 1187, check: 22781, map: map1short");
+                System.out.println("  PAR Punchh Barcode (without parity bit) is: 660657529");
+                System.out.println("\n .... Your barcodes might differ from these with the same configuration .... ");
+                System.out.println(" .... because a different random salt is used for the barcode generation. .... ");
+
+                System.out.println("\n\nThese are the commands which can be used: ");
+                System.out.println("   set check <check number> - set the check number. e.g. set check 55678 ");
+                System.out.println("   set store <store number> - set the location short key. e.g. set store 3179 ");
+                System.out.println("   set map <barcode map>    - set the barcode map to one of map1, map1short, map2, or map3");
+                System.out.println("   generate <number>   - Generate set barcodes with the current configuration, and increasing check numbers ");
+                System.out.println("   help       - Get a list of possible commands");
+                System.out.println("   debug on   - Enable debug logs when running the code");
+                System.out.println("   debug off  - Disable debug logs when running the code");
+                System.out.println("   exit ");
+                System.out.println("\n--------------------***************---------------------------\n");
 
                 System.out.print("> ");
                 while (1==1) {
                    command = stdin.nextLine();  // Read user input
 		   splitCommand = command.split(" ");
 
-                   if ( (splitCommand[0].equals("set")) && (splitCommand[1].equals("check"))) {
-                      if (splitCommand.length == 3) {
+                   if ( (splitCommand[0].equals("set")) && (splitCommand.length > 1) ) {
+                      if ( (splitCommand[1].equals("check")) && (splitCommand.length > 2) ) {
                          barcodeGenerator.setCheckNumber(Long.parseLong(splitCommand[2]));
+                      } else if ((splitCommand[1].equals("store")) && (splitCommand.length > 2)) {
+                         barcodeGenerator.setLocationShortKey(Integer.parseInt(splitCommand[2]));
+                      } else if ( (splitCommand[1].equals("map")) && (splitCommand.length > 2) ) {
+                           if (splitCommand[2].equals("map1")) {
+                              barcodeGenerator.setPosMap(getPosMapType1());
+                           } else if (splitCommand[2].equals("map1short")) {
+                              barcodeGenerator.setPosMap(getPosMapType1Short());
+                           } else if (splitCommand[2].equals("map2")) {
+                              barcodeGenerator.setPosMap(getPosMapType2());
+                           } else if (splitCommand[2].equals("map3")) {
+                              barcodeGenerator.setPosMap(getPosMapType3());
+                           }
                       }
                    } else if (splitCommand[0].equals("generate")) {
-                         barcodeGenerator.generateBarcode();
-                   } else if ((splitCommand[0].equals("set")) && (splitCommand[1].equals("store"))) {
-                         barcodeGenerator.setLocationShortKey(Integer.parseInt(splitCommand[2]));
-                   } else if ((splitCommand[0].equals("set")) && (splitCommand[1].equals("map"))) {
-                      if (splitCommand.length == 3) {
-                         if (splitCommand[2].equals("map1")) {
-                            barcodeGenerator.setPosMap(getPosMapType1());
-                         } else if (splitCommand[2].equals("map1short")) {
-                            barcodeGenerator.setPosMap(getPosMapType1Short());
-                         } else if (splitCommand[2].equals("map2")) {
-                            barcodeGenerator.setPosMap(getPosMapType2());
-                         } else if (splitCommand[2].equals("map3")) {
-                            barcodeGenerator.setPosMap(getPosMapType3());
+                         int numberToGenerate;
+                         if (splitCommand.length == 2) {
+                            try  {
+                               numberToGenerate = Integer.parseInt(splitCommand[1]);
+                            }
+                            catch (NumberFormatException e) {
+                               numberToGenerate = 1;
+                            }
+                         } else {
+                           numberToGenerate = 1;
                          }
+                         long initialCheckNumber = barcodeGenerator.getCheckNumber();
+                         for (int i = 0; i < numberToGenerate ; i++ ) {
+                            barcodeGenerator.setCheckNumber(initialCheckNumber + i);
+                            System.out.println("For store: "+  String.valueOf(barcodeGenerator.getLocationShortKey()) + 
+                                   ", check: "  +  Long.toString(barcodeGenerator.getCheckNumber()) +
+                                   ", map: " + barcodeGenerator.getPosMapString() +
+                                   "\nPAR Punchh Barcode (without parity bit) is: " + barcodeGenerator.generateBarcode() );
+                         }
+
+                   } else if ((splitCommand[0].equals("debug")) && (splitCommand.length > 1)) {
+                      if (splitCommand[1].equals("on")) {
+                         barcodeGenerator.debugOn();
+                      } else if (splitCommand[1].equals("off")) {
+                         barcodeGenerator.debugOff();
                       }
-
-
                    } else if (splitCommand[0].equals("help")) {
                       System.out.println("These are the commands ");
-                      System.out.println("   help - Get a list of possible commands");
                       System.out.println("   set check <check number> - set the check number. e.g. set check 55678 ");
-                      System.out.println("   generate - Generate a barcode with the current configuration ");
-                      System.out.println("   set store <store number> - set the store number. e.g. set store 3179 ");
-                      System.out.println("   set map <map>  - set the barcode map to one of map1, map1short, map2, or map3");
+                      System.out.println("   set store <store number> - set the location short key. e.g. set store 3179 ");
+                      System.out.println("   set map <barcode map>    - set the barcode map to one of map1, map1short, map2, or map3");
+                      System.out.println("   generate <number>   - Generate set barcodes with the current configuration, and increasing check numbers ");
+                      System.out.println("   help       - Get a list of possible commands");
+                      System.out.println("   debug on   - Enable debug logs when running the code");
+                      System.out.println("   debug off  - Disable debug logs when running the code");
                       System.out.println("   exit ");
-
-
+             
                    } else if (splitCommand[0].equals("exit")) {
                       System.exit(0);
                    }
@@ -126,57 +173,57 @@ public class PunchhPOSBarcodeGenerator {
 	public long generateBarcode() {
 		/** STEP 1: RBITS CALCULATION **/
 		// Get salt (by default number of days since epoch 1970)
-		System.out.println("RBITS CALCULATION");
+		debugLog("RBITS CALCULATION");
 		String daysFromEpochBinaryString = padLeadingZeros(Long.toBinaryString(getSalt()),
 				getRandomLayout().length);
-		System.out.println("daysFromEpoch is " + getSalt());
-		System.out.println("daysFromEpochBinaryString is " + daysFromEpochBinaryString);
-		System.out.println("daysFromEpochBinaryString length is " + daysFromEpochBinaryString.length());
+		debugLog("daysFromEpoch is " + getSalt());
+		debugLog("daysFromEpochBinaryString is " + daysFromEpochBinaryString);
+		debugLog("daysFromEpochBinaryString length is " + daysFromEpochBinaryString.length());
 
 		// Reduce bit size to RANDOM_LAYOUT length
 		String daysFromEpochBinaryStringTrimmed = daysFromEpochBinaryString.substring(
 				daysFromEpochBinaryString.length() - getRandomLayout().length, daysFromEpochBinaryString.length());
-		System.out.println("daysFromEpochBinaryStringTrimmed is " + daysFromEpochBinaryStringTrimmed);
-		System.out.println("daysFromEpochBinaryStringTrimmed length is " + daysFromEpochBinaryStringTrimmed.length());
+		debugLog("daysFromEpochBinaryStringTrimmed is " + daysFromEpochBinaryStringTrimmed);
+		debugLog("daysFromEpochBinaryStringTrimmed length is " + daysFromEpochBinaryStringTrimmed.length());
 		long randomLayoutDateDecimal = Long.parseLong(daysFromEpochBinaryStringTrimmed, 2);
-		System.out.println("Decimal value of epoch is " + randomLayoutDateDecimal + "\n");
+		debugLog("Decimal value of epoch is " + randomLayoutDateDecimal + "\n");
 
 		// Reduce bit size to CHECK_NUMBER_LAYOUT length
 		String checkIdBinaryString = padLeadingZeros(Long.toBinaryString(getCheckNumber()), getCheckNumberLayout().length);
-		System.out.println("Original checkId string is " + checkIdBinaryString);
-		System.out.println("Original checkId string length is " + checkIdBinaryString.length());
+		debugLog("Original checkId string is " + checkIdBinaryString);
+		debugLog("Original checkId string length is " + checkIdBinaryString.length());
 
 		String checkIdBinaryStringTrimmed = checkIdBinaryString
 				.substring(checkIdBinaryString.length() - getCheckNumberLayout().length, checkIdBinaryString.length());
-		System.out.println("checkIdBinaryStringTrimmed is " + checkIdBinaryStringTrimmed);
-		System.out.println("checkIdBinaryStringTrimmed length is " + checkIdBinaryStringTrimmed.length());
+		debugLog("checkIdBinaryStringTrimmed is " + checkIdBinaryStringTrimmed);
+		debugLog("checkIdBinaryStringTrimmed length is " + checkIdBinaryStringTrimmed.length());
 		int randomCheckIdDecimal = Integer.parseInt(checkIdBinaryStringTrimmed, 2);
-		System.out.println("Decimal value of check is " + randomCheckIdDecimal);
+		debugLog("Decimal value of check is " + randomCheckIdDecimal);
 
 		// Combine date and check id to create rBits
-		System.out.println("\nRBITS CALCULATION");
+		debugLog("\nRBITS CALCULATION");
 		StringBuffer rBits = new StringBuffer();
 
 		rBits.append(daysFromEpochBinaryStringTrimmed);
 		rBits.append(padLeadingZeros(checkIdBinaryStringTrimmed, getCheckNumberLayout().length));
 
-		System.out.println("rBits Binary string is " + rBits);
-		System.out.println("rBits length is " + rBits.length() + "\n");
+		debugLog("rBits Binary string is " + rBits);
+		debugLog("rBits length is " + rBits.length() + "\n");
 
 		/** STEP 2: IBITS CALCULATION **/
-		System.out.println("IBITS CALCULATION");
+		debugLog("IBITS CALCULATION");
 		String shortKey = Integer.toBinaryString(locationShortKey);
 		String iBitsString = padLeadingZeros(shortKey, getLocationLayout().length);
-		System.out.println("ibitsString Binary string is " + iBitsString);
-		System.out.println("ibitsString length is " + iBitsString.length() + "\n");
+		debugLog("ibitsString Binary string is " + iBitsString);
+		debugLog("ibitsString length is " + iBitsString.length() + "\n");
 
 		/** STEP 3: CBITS CALCULATION **/
-		System.out.println("CBITS CALCULATION");
+		debugLog("CBITS CALCULATION");
 		long cBits = checksum4(Long.parseLong(iBitsString, 2), Long.parseLong(rBits.toString(), 2));
 		String cBitsBinaryString = padLeadingZeros(Long.toBinaryString(cBits), getChecksumLayout().length);
-		System.out.println("cBits (Checksum) is " + cBits);
-		System.out.println("cBits Binary string is " + cBitsBinaryString);
-		System.out.println("cBits length is " + cBitsBinaryString.length() + "\n");
+		debugLog("cBits (Checksum) is " + cBits);
+		debugLog("cBits Binary string is " + cBitsBinaryString);
+		debugLog("cBits length is " + cBitsBinaryString.length() + "\n");
 
 		/**
 		 * STEP 4: Place cBit, iBit and rBit values into the correct positions based on
@@ -195,23 +242,44 @@ public class PunchhPOSBarcodeGenerator {
 
 		if (barcode < 100000000000L) {
 			if (getBarcodeLength()[0] == BARCODE_LENGTH_12[0]) {
-				System.out.println("Barcode is less than 100^9");
-				System.out.println("Updating 39th bit. Old barcode before adding constant is " + barcode);
+				debugLog("Barcode is less than 100^9");
+				debugLog("Updating 39th bit. Old barcode before adding constant is " + barcode);
 				barcode += ADD_TO_UPDATE_BIT_39;
 			}
 		}
 
-		System.out.println("For store: "+  String.valueOf(getLocationShortKey()) + 
+		debugLog("For store: "+  String.valueOf(getLocationShortKey()) + 
                                    ", check: "  +  Long.toString(getCheckNumber()) + 
                                    ", map: " + getPosMapString() );
-		System.out.println("FINAL BARCODE (in decimal) without parity bit:" + barcode + "\n");
-
-		System.out.println("Final Barcode in binary:" + Long.toBinaryString(barcode));
-		System.out.println("Final Barcode length is:" + String.valueOf(barcode).length());
-		System.out.println("Final Barcode binary length is:" + Long.toBinaryString(barcode).length());
+		debugLog("FINAL BARCODE (in decimal) without parity bit:" + barcode + "\n");
+		debugLog("Final Barcode in binary:" + Long.toBinaryString(barcode));
+		debugLog("Final Barcode length is:" + String.valueOf(barcode).length());
+		debugLog("Final Barcode binary length is:" + Long.toBinaryString(barcode).length());
 
 		return barcode;
 	}
+
+	public static void debugLog(String log) {
+           if (debug == true) {
+              System.out.println(log);
+           }
+	}
+
+        public static void debugLogLineSegment(String log) {
+           if (debug == true) {
+              System.out.print(log);
+           }    
+        }       
+
+
+        public void debugOn() {
+           debug = true;
+        }
+
+        public void debugOff() {
+           debug = false;
+        }
+
 
 	/**
 	 * 
@@ -226,21 +294,21 @@ public class PunchhPOSBarcodeGenerator {
 	private long setBits(int[] map, int src, long barcode) {
 		printMap(map);
 		StringBuffer srcBinary = new StringBuffer(Integer.toBinaryString(src));
-		System.out.println("Source binary string is " + srcBinary);
-		System.out.println("Source binary string length is " + srcBinary.length());
+		debugLog("Source binary string is " + srcBinary);
+		debugLog("Source binary string length is " + srcBinary.length());
 
 		for (int i = 0; i < map.length; i++) {
 			int bit = (int) getBit(src, (long) i);
-			System.out.println("Setting " + map[i] + "th bit in barcode to " + bit);
+			debugLog("Setting " + map[i] + "th bit in barcode to " + bit);
 			barcode = setBit(barcode, map[i], bit);
-			System.out.println("Current barcode value is " + padLeadingZeros(Long.toBinaryString(barcode), 40));
+			debugLog("Current barcode value is " + padLeadingZeros(Long.toBinaryString(barcode), 40));
 		}
 
 		String barcodeBinaryString = Long.toBinaryString(barcode);
 
 		String barcodeBinaryLength40 = padLeadingZeros(barcodeBinaryString, 40);
-		System.out.println("Barcode binary string is " + barcodeBinaryLength40);
-		System.out.println("Barcode binary string length is " + barcodeBinaryLength40.length() + "\n");
+		debugLog("Barcode binary string is " + barcodeBinaryLength40);
+		debugLog("Barcode binary string length is " + barcodeBinaryLength40.length() + "\n");
 
 		return barcode;
 	}
@@ -321,14 +389,14 @@ public class PunchhPOSBarcodeGenerator {
 	 * @param array
 	 */
 	public void printMap(int[] array) {
-		System.out.println("\nGiven map is: ");
+		debugLog("\nGiven map is: ");
 		for (int i = 0; i < array.length; i++) {
-			System.out.print(array[i]);
+			debugLogLineSegment(String.valueOf(array[i]));
 			if (i < array.length - 1) {
-				System.out.print(", ");
+				debugLogLineSegment(", ");
 			}
 		}
-		System.out.println();
+		debugLog("");
 	}
 	
 //	private int[] concatArrays(int[] arr1, int[] arr2) {
@@ -538,11 +606,11 @@ public class PunchhPOSBarcodeGenerator {
 		int decodedLocation = decode(getLocationLayout(), barcode);
 		assertFunction(location_short_key == decodedLocation,
 				String.format("%d must equal %d", decodedLocation, location_short_key));
-		System.out.println("Encoded location value is " + location_short_key);
+		debugLog("Encoded location value is " + location_short_key);
 
 		// BROKEN
 		int decodedCheckNumber = decode(getCheckNumberLayout(), barcode);
-		System.out.println("Encoded check number value is " + getCheckNumber());
+		debugLog("Encoded check number value is " + getCheckNumber());
 		assertFunction(decodedCheckNumber == getCheckNumber(),
 				String.format("%d must equal %d", getCheckNumber(), decodedCheckNumber));
 
@@ -573,12 +641,12 @@ public class PunchhPOSBarcodeGenerator {
 	private int decodeBitsWith(int[] map, long barcode) {
 		String barcodeBinaryString = Long.toBinaryString(barcode);
 		String barcodeBinaryLength40 = padLeadingZeros(barcodeBinaryString, 40);
-		System.out.println("Barcode binary string is " + barcodeBinaryLength40);
+		debugLog("Barcode binary string is " + barcodeBinaryLength40);
 		int index = 0;
 		int tail = barcodeBinaryString.length();
-		System.out.println("\n");
+		debugLog("\n");
 		while (index < barcodeBinaryString.length()) {
-			System.out.println("Bit " + index + " is set to " + barcodeBinaryString.charAt(tail - 1));
+			debugLog("Bit " + index + " is set to " + barcodeBinaryString.charAt(tail - 1));
 			index++;
 			tail--;
 		}
@@ -587,22 +655,22 @@ public class PunchhPOSBarcodeGenerator {
 		long decodedValue = 0;
 		for (int i = 0; i < map.length; i++) {
 			int bit = (int) getBit(barcode, (long) map[i]);
-			System.out.println("Bit for map[i] " + map[i] + " is " + bit);
+			debugLog("Bit for map[i] " + map[i] + " is " + bit);
 			decodedValue = setBit(decodedValue, i, bit);
-			System.out.println("Decoded value in binary is " + Long.toBinaryString(decodedValue));
+			debugLog("Decoded value in binary is " + Long.toBinaryString(decodedValue));
 		}
 
 //		for (int i = 0; i < map.length; i++) {
 //			long j = (1L << map[i]);
-//			System.out.println("Processing map index "+i+" with bit value "+map[i]);
+//			debugLog("Processing map index "+i+" with bit value "+map[i]);
 //			if ((barcode & j) != 0) {
-//				System.out.println("AND'ing barcode with bit " + map[i] + " where j is " + j);
+//				debugLog("AND'ing barcode with bit " + map[i] + " where j is " + j);
 //				//decodedValue |= (1L << i);
 //				decodedValue = setBit(decodedValue,map[i],1);
 //			}
 //		}
 
-		System.out.println("Decoded value for given map is " + decodedValue);
+		debugLog("Decoded value for given map is " + decodedValue);
 		return (int) decodedValue;
 	}
 	
