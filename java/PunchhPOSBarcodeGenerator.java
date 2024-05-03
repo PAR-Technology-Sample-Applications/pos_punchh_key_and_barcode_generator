@@ -8,157 +8,192 @@ import java.util.Scanner;
  * @author Rahul Aurora (PAR Punchh)
  * @author Jay Godse (PAR Punchh)
  * 
- * This application generates PAR Punchh POS Barcodes without parity bits
+ * This application generates PAR Punchh POS Barcodes without parity bits. 
  * It supports all POS Map types - Map 1, Map 2, Map 3 and Map 1 Short (Aloha Secure)
  *
- * @version v2024.04.30
- * 
- * For permissions or other questions, please contact:
+ * For permissions or other questions, please contact: 
  * PAR Technology Corporation
- * 8383 Seneca Turnpike, Suite 3
- * New Hartford, New York 13413
- * (315) 738-0600
- * legal@partech.com
+ * 8383 Seneca Turnpike, Suite 3 New Hartford, New York 13413
+ * (315) 738-0600 legal@partech.com
  * Copyright © 2024 PAR Technology Corporation. All rights reserved.
  */
 public class PunchhPOSBarcodeGenerator {
+	private final static String VERSION = "v2024.05.03";
 	private int locationShortKey;
 	private long checkNumber;
 	private long salt;
 	private HashMap<String, int[]> posMap;
+	private static boolean debug;
 
-        private static boolean debug; 
-
-        /***** This method shows how to use the PunchhPOSBarcodeGenerator class  *****/
-        /***** If you wish to use this class in your program, remove this method ****/
-	public static void main(String[] args) {
-
-		PunchhPOSBarcodeGenerator barcodeGenerator = new PunchhPOSBarcodeGenerator();
-
+	public PunchhPOSBarcodeGenerator(int locationShortKey, long checkNumber, int salt, Map<String, int[]> posMap) {
 		// Substitute with location identifier configured in the Punchh Dashboard.
 		// LOCATION SHORT KEY MUST BE BETWEEN 0 and 8191 (maximum 13 bits)
-		barcodeGenerator.setLocationShortKey(6979);
+		this.locationShortKey = locationShortKey;
 
 		// Substitute with merchant specific unique check/transaction identifier
 		// No limit on size as such (will be truncated to 15 bits if it exceeds it)
-		barcodeGenerator.setCheckNumber(6502L);
+		this.checkNumber = checkNumber;
 
 		// To avoid barcode collision, we recommend using a salt that increases
-		// 	monotonically once every day
+		// monotonically once every day
 		// By default, epoch since 1970-01-01 is used. You may choose a different time
-		// 	frame e.g. 2024-01-01
+		// frame e.g. 2024-01-01
 		// The salt should recycle once every 128 days for all map types
-		barcodeGenerator.setSalt(getDefaultSalt());
+		this.salt = salt;
 
 		// A combination of the check number and salt is used to avoid barcode number collision
 		// If check numbering is reset daily, then the salt should also be incremented
-		// 	exactly once a day to eliminate collision for 64 days
+		// 	exactly once a day to eliminate collision for 128 days
 		// If check numbering is not reset daily (and uses the full 15 bits of the check
-		// 	number), then increasing the salt monotonically once day will likely eliminate barcode collisions entirely
+		// 	number), then increasing the salt monotonically once day will likely
+		// 	eliminate barcode collisions entirely
 
 		// Initialize Punchh POS Type - Must be one of MAP Type 1, 2 or 3 or Type 1 Short
-		barcodeGenerator.setPosMap(getPosMapType2());
+		this.posMap = (HashMap<String, int[]>) posMap;
+	}
 
-		// Invoke barcode generation method
-		long posBarcode = barcodeGenerator.generateBarcode();
+	/***** This method shows how to use the PunchhPOSBarcodeGenerator class *****/
+	/***** If you wish to use this class in your program, remove this method ****/
+	public static void main(String[] args) {
+		/******	For PARTNER DEVELOPERS - START *****/
 
-                Scanner stdin = new Scanner(System.in);  // Create a Scanner object
-                String command;
-                String[] splitCommand;
+		// Initiate the barcode generator
+		// For illustration purposes, the following sets arbitrary shortkey, check number & default salt values and POS Map map1
+		PunchhPOSBarcodeGenerator barcodeGenerator = new PunchhPOSBarcodeGenerator(6979, 22779L, getDefaultSalt(), getPosMapType1());
+		
+		/******	For PARTNER DEVELOPERS - END *****/
+		
+		
+		/********************** FOR TESTING THE TOOL *************************************************************/
+		// Initialize a scanner for standard input of commands with parameters
+		Scanner stdin = new Scanner(System.in);
+		String command;
+		String[] splitCommand;
 
-                System.out.println("\n--------------------***************---------------------------");
-                System.out.println("\nWelcome to the Punchh POS Barcode Generator Tool             \n\n ");
-                System.out.println("Typical Usage: \n------------------");
-		System.out.println("  > set map map1short");
-                System.out.println("  > set store 1187");
-                System.out.println("  > set check 22779  ");
-                System.out.println("  > generate 3 ");
-                System.out.println("\n .... this is the output.....\n");
-                System.out.println("  For store: 1187, check: 22779, map: map1short");
-                System.out.println("  PAR Punchh Barcode (without parity bit) is: 627236205");
-                System.out.println("  For store: 1187, check: 22780, map: map1short");
-                System.out.println("  PAR Punchh Barcode (without parity bit) is: 627236218");
-                System.out.println("  For store: 1187, check: 22781, map: map1short");
-                System.out.println("  PAR Punchh Barcode (without parity bit) is: 660657529");
-                System.out.println("\n .... Your barcodes might differ from these with the same configuration .... ");
-                System.out.println(" .... because a different random salt is used for the barcode generation. .... ");
+		System.out.println("\n--------------------***************---------------------------");
+		System.out.println("\nWelcome to the PAR Punchh POS Barcode Generator Tool             \n\n ");
+		System.out.println("Typical Usage: \n---------------------------------------------------------");
+		System.out.println("  > set map map1");
+		System.out.println("  > set salt  ");
+		System.out.println("  > set shortkey 6979");
+		System.out.println("  > set check 22785  ");
+		System.out.println("  > generate 2 ");
+		System.out.println("\nThis is the output with the default salt...\n");
+		System.out.println("For check: 22785");
+		System.out.println(" Config:");
+		System.out.println("    shortkey: 6979");
+		System.out.println("    map: map1");
+		System.out.println("    salt: 19846");
+		System.out.println("  Punchh Key (without parity bit) is: 582400802859\n");
 
-                System.out.println("\n\nThese are the commands which can be used: ");
-                System.out.println("   set check <check number> - set the check number. e.g. set check 55678 ");
-                System.out.println("   set store <store number> - set the location short key. e.g. set store 3179 ");
-                System.out.println("   set map <barcode map>    - set the barcode map to one of map1, map1short, map2, or map3");
-                System.out.println("   generate <number>   - Generate set barcodes with the current configuration, and increasing check numbers ");
-                System.out.println("   help       - Get a list of possible commands");
-                System.out.println("   debug on   - Enable debug logs when running the code");
-                System.out.println("   debug off  - Disable debug logs when running the code");
-                System.out.println("   exit ");
-                System.out.println("\n--------------------***************---------------------------\n");
+		System.out.println("For check: 22786");
+		System.out.println("  Config:");
+		System.out.println("    shortkey: 6979");
+		System.out.println("    map: map1");
+		System.out.println("    salt: 19846");
+		System.out.println("  Punchh Key (without parity bit) is: 582400804908");
 
-                System.out.print("> ");
-                while (1==1) {
-                   command = stdin.nextLine();  // Read user input
-		   splitCommand = command.split(" ");
+		System.out.println("\nThese are the commands which can be used:");
+		System.out.println("   set check <check number> - set the check number. e.g. set check 55678 ");
+		System.out.println("   set shortkey <short key> - set the location short key. e.g. set shortkey 3179 ");
+		System.out.println(
+				"   set map <barcode map>    - set the barcode map to one of map1, map1short, map2, or map3");
+		System.out.println("   set salt <number> - set the salt to a number. e.g. set salt 12345. If number is blank, then the default salt is used ");
+		System.out.println(
+				"   generate <number> - Generate set barcodes with the current configuration, and increasing check numbers ");
+		System.out.println("   get config  - Get the current barcode generator configuration parameters set");
+		System.out.println("   get version - Get the current version of the application");
+		System.out.println("   help        - Get a list of possible commands");
+		System.out.println("   debug on    - Enable debug logs when running the code");
+		System.out.println("   debug off   - Disable debug logs when running the code");
+		System.out.println("   exit ");
+		System.out.println("\n--------------------***************---------------------\n");
 
-                   if ( (splitCommand[0].equals("set")) && (splitCommand.length > 1) ) {
-                      if ( (splitCommand[1].equals("check")) && (splitCommand.length > 2) ) {
-                         barcodeGenerator.setCheckNumber(Long.parseLong(splitCommand[2]));
-                      } else if ((splitCommand[1].equals("store")) && (splitCommand.length > 2)) {
-                         barcodeGenerator.setLocationShortKey(Integer.parseInt(splitCommand[2]));
-                      } else if ( (splitCommand[1].equals("map")) && (splitCommand.length > 2) ) {
-                           if (splitCommand[2].equals("map1")) {
-                              barcodeGenerator.setPosMap(getPosMapType1());
-                           } else if (splitCommand[2].equals("map1short")) {
-                              barcodeGenerator.setPosMap(getPosMapType1Short());
-                           } else if (splitCommand[2].equals("map2")) {
-                              barcodeGenerator.setPosMap(getPosMapType2());
-                           } else if (splitCommand[2].equals("map3")) {
-                              barcodeGenerator.setPosMap(getPosMapType3());
-                           }
-                      }
-                   } else if (splitCommand[0].equals("generate")) {
-                         int numberToGenerate;
-                         if (splitCommand.length == 2) {
-                            try  {
-                               numberToGenerate = Integer.parseInt(splitCommand[1]);
-                            }
-                            catch (NumberFormatException e) {
-                               numberToGenerate = 1;
-                            }
-                         } else {
-                           numberToGenerate = 1;
-                         }
-                         long initialCheckNumber = barcodeGenerator.getCheckNumber();
-                         for (int i = 0; i < numberToGenerate ; i++ ) {
-                            barcodeGenerator.setCheckNumber(initialCheckNumber + i);
-                            System.out.println("For store: "+  String.valueOf(barcodeGenerator.getLocationShortKey()) + 
-                                   ", check: "  +  Long.toString(barcodeGenerator.getCheckNumber()) +
-                                   ", map: " + barcodeGenerator.getPosMapString() +
-                                   "\nPAR Punchh Barcode (without parity bit) is: " + barcodeGenerator.generateBarcode() );
-                         }
+		System.out.print("> ");
+		while (true) {
+			command = stdin.nextLine(); // Read user input
+			splitCommand = command.split(" ");
 
-                   } else if ((splitCommand[0].equals("debug")) && (splitCommand.length > 1)) {
-                      if (splitCommand[1].equals("on")) {
-                         barcodeGenerator.debugOn();
-                      } else if (splitCommand[1].equals("off")) {
-                         barcodeGenerator.debugOff();
-                      }
-                   } else if (splitCommand[0].equals("help")) {
-                      System.out.println("These are the commands ");
-                      System.out.println("   set check <check number> - set the check number. e.g. set check 55678 ");
-                      System.out.println("   set store <store number> - set the location short key. e.g. set store 3179 ");
-                      System.out.println("   set map <barcode map>    - set the barcode map to one of map1, map1short, map2, or map3");
-                      System.out.println("   generate <number>   - Generate set barcodes with the current configuration, and increasing check numbers ");
-                      System.out.println("   help       - Get a list of possible commands");
-                      System.out.println("   debug on   - Enable debug logs when running the code");
-                      System.out.println("   debug off  - Disable debug logs when running the code");
-                      System.out.println("   exit ");
-             
-                   } else if (splitCommand[0].equals("exit")) {
-                      System.exit(0);
-                   }
-                   System.out.print("> ");
-                }
+			if ((splitCommand[0].equals("set")) && (splitCommand.length > 1)) {
+				if ((splitCommand[1].equals("check")) && (splitCommand.length > 2)) {
+					barcodeGenerator.setCheckNumber(Long.parseLong(splitCommand[2]));
+				} else if ((splitCommand[1].equals("shortkey")) && (splitCommand.length > 2)) {
+					barcodeGenerator.setLocationShortKey(Integer.parseInt(splitCommand[2]));
+				} else if ((splitCommand[1].equals("map")) && (splitCommand.length > 2)) {
+					if (splitCommand[2].equals("map1")) {
+						barcodeGenerator.setPosMap(getPosMapType1());
+					} else if (splitCommand[2].equals("map1short")) {
+						barcodeGenerator.setPosMap(getPosMapType1Short());
+					} else if (splitCommand[2].equals("map2")) {
+						barcodeGenerator.setPosMap(getPosMapType2());
+					} else if (splitCommand[2].equals("map3")) {
+						barcodeGenerator.setPosMap(getPosMapType3());
+					}
+				} else if ((splitCommand[1].equals("salt"))) {
+					if(splitCommand.length == 2) {
+						barcodeGenerator.setSalt(getDefaultSalt());
+					} else {
+						barcodeGenerator.setSalt(Integer.parseInt(splitCommand[2]));
+					}
+				}
+			} else if (splitCommand[0].equals("get") && (splitCommand.length == 2)) {
+				if ((splitCommand[1].equals("config"))) {
+					System.out.println("Current configuration is set to: shortkey:" + String.valueOf(barcodeGenerator.getLocationShortKey())
+					+ ", check:" + Long.toString(barcodeGenerator.getCheckNumber()) + ", map:"
+					+ barcodeGenerator.getPosMapString() + ", salt:" + barcodeGenerator.getSalt());
+				}
+				if ((splitCommand[1].equals("version"))) {
+					System.out.println("Current version is " + getVersion());
+				}
+			} else if (splitCommand[0].equals("generate")) {
+				int numberToGenerate;
+				if (splitCommand.length == 2) {
+					try {
+						numberToGenerate = Integer.parseInt(splitCommand[1]);
+					} catch (NumberFormatException e) {
+						numberToGenerate = 1;
+					}
+				} else {
+					numberToGenerate = 1;
+				}
+				long initialCheckNumber = barcodeGenerator.getCheckNumber();
+				for (int i = 0; i < numberToGenerate; i++) {
+					barcodeGenerator.setCheckNumber(initialCheckNumber + i);
+					System.out.println("For check: "+ barcodeGenerator.getCheckNumber()+ "\n Config: \n   shortkey: " + String.valueOf(barcodeGenerator.getLocationShortKey())
+							+ "\n   map:"
+							+ barcodeGenerator.getPosMapString() + "\n   salt: " + barcodeGenerator.getSalt() + "\n Punchh Key (without parity bit) is:"
+							+ barcodeGenerator.generateBarcode()+"\n");
+				}
 
+			} else if ((splitCommand[0].equals("debug")) && (splitCommand.length > 1)) {
+				if (splitCommand[1].equals("on")) {
+					barcodeGenerator.debugOn();
+				} else if (splitCommand[1].equals("off")) {
+					barcodeGenerator.debugOff();
+				}
+			} else if (splitCommand[0].equals("help")) {
+				System.out.println("These are the commands which can be used:");
+				System.out.println("   set check <check number> - set the check number. e.g. set check 55678 ");
+				System.out.println("   set shortkey <short key> - set the location short key. e.g. set shortkey 3179 ");
+				System.out.println(
+						"   set map <barcode map>    - set the barcode map to one of map1, map1short, map2, or map3");
+				System.out.println("   set salt <number> - set the salt to a number. e.g. set salt 12345. If number is blank, then the default salt is used ");
+				System.out.println(
+						"   generate <number> - Generate set barcodes with the current configuration, and increasing check numbers ");
+				System.out.println("   get config  - Get the current barcode generator configuration parameters set");
+				System.out.println("   get version - Get the current version of the application");
+				System.out.println("   help        - Get a list of possible commands");
+				System.out.println("   debug on    - Enable debug logs when running the code");
+				System.out.println("   debug off   - Disable debug logs when running the code");
+				System.out.println("   exit ");
+
+			} else if (splitCommand[0].equals("exit")) {
+				stdin.close();
+				System.exit(0);
+			}
+			System.out.print("> ");
+		}
+		/***********************************************************************************************************/
 	}
 
 	/**
@@ -170,12 +205,11 @@ public class PunchhPOSBarcodeGenerator {
 	 * @param posMap
 	 * @return
 	 */
-	public long generateBarcode() {
+	public String generateBarcode() {
 		/** STEP 1: RBITS CALCULATION **/
 		// Get salt (by default number of days since epoch 1970)
 		debugLog("RBITS CALCULATION");
-		String daysFromEpochBinaryString = padLeadingZeros(Long.toBinaryString(getSalt()),
-				getRandomLayout().length);
+		String daysFromEpochBinaryString = padLeadingZeros(Long.toBinaryString(getSalt()), getRandomLayout().length);
 		debugLog("daysFromEpoch is " + getSalt());
 		debugLog("daysFromEpochBinaryString is " + daysFromEpochBinaryString);
 		debugLog("daysFromEpochBinaryString length is " + daysFromEpochBinaryString.length());
@@ -189,7 +223,8 @@ public class PunchhPOSBarcodeGenerator {
 		debugLog("Decimal value of epoch is " + randomLayoutDateDecimal + "\n");
 
 		// Reduce bit size to CHECK_NUMBER_LAYOUT length
-		String checkIdBinaryString = padLeadingZeros(Long.toBinaryString(getCheckNumber()), getCheckNumberLayout().length);
+		String checkIdBinaryString = padLeadingZeros(Long.toBinaryString(getCheckNumber()),
+				getCheckNumberLayout().length);
 		debugLog("Original checkId string is " + checkIdBinaryString);
 		debugLog("Original checkId string length is " + checkIdBinaryString.length());
 
@@ -240,46 +275,54 @@ public class PunchhPOSBarcodeGenerator {
 		// Set cBit (checkSum)
 		barcode = setBits(getChecksumLayout(), Integer.parseInt(cBitsBinaryString, 2), barcode);
 
+		String finalBarcode = String.valueOf(barcode);
 		if (barcode < 100000000000L) {
 			if (getBarcodeLength()[0] == BARCODE_LENGTH_12[0]) {
 				debugLog("Barcode is less than 100^9");
 				debugLog("Updating 39th bit. Old barcode before adding constant is " + barcode);
 				barcode += ADD_TO_UPDATE_BIT_39;
+
+				finalBarcode = String.valueOf(barcode);
+			}
+
+			// If POS Type is Map 1 Short and resulting barcode length is less than 11 digits,
+			// 	then we must pad it with leading zeroes until the final barcode length is 11
+			if (getPosMap().equals(getPosMapType1Short()) && finalBarcode.length() < getBarcodeLength()[0]) {
+				debugLog("Final Barcode length (" + finalBarcode.length() + ") is less than " + getBarcodeLength()[0]
+						+ ". Padding leading zeroes.");
+				finalBarcode = padLeadingZeros(String.valueOf(barcode), getBarcodeLength()[0]);
 			}
 		}
 
-		debugLog("For store: "+  String.valueOf(getLocationShortKey()) + 
-                                   ", check: "  +  Long.toString(getCheckNumber()) + 
-                                   ", map: " + getPosMapString() );
-		debugLog("FINAL BARCODE (in decimal) without parity bit:" + barcode + "\n");
-		debugLog("Final Barcode in binary:" + Long.toBinaryString(barcode));
-		debugLog("Final Barcode length is:" + String.valueOf(barcode).length());
-		debugLog("Final Barcode binary length is:" + Long.toBinaryString(barcode).length());
+		debugLog("For shortkey: " + String.valueOf(getLocationShortKey()) + ", check: " + Long.toString(getCheckNumber())
+				+ ", map: " + getPosMapString());
+		debugLog("FINAL BARCODE (in decimal) without parity bit:" + finalBarcode + "\n");
+		debugLog("Final Barcode in binary:" + finalBarcode);
+		debugLog("Final Barcode length is:" + String.valueOf(finalBarcode).length());
+		debugLog("Final Barcode binary length is:" + finalBarcode.length());
 
-		return barcode;
+		return finalBarcode;
 	}
 
 	public static void debugLog(String log) {
-           if (debug == true) {
-              System.out.println(log);
-           }
+		if (debug == true) {
+			System.out.println(log);
+		}
 	}
 
-        public static void debugLogLineSegment(String log) {
-           if (debug == true) {
-              System.out.print(log);
-           }    
-        }       
+	public static void debugLogLineSegment(String log) {
+		if (debug == true) {
+			System.out.print(log);
+		}
+	}
 
+	public void debugOn() {
+		debug = true;
+	}
 
-        public void debugOn() {
-           debug = true;
-        }
-
-        public void debugOff() {
-           debug = false;
-        }
-
+	public void debugOff() {
+		debug = false;
+	}
 
 	/**
 	 * 
@@ -398,7 +441,7 @@ public class PunchhPOSBarcodeGenerator {
 		}
 		debugLog("");
 	}
-	
+
 //	private int[] concatArrays(int[] arr1, int[] arr2) {
 //		int[] result = new int[arr1.length + arr2.length];
 //		System.arraycopy(arr1, 0, result, 0, arr1.length);
@@ -434,19 +477,20 @@ public class PunchhPOSBarcodeGenerator {
 		return posMap;
 	}
 
-        public String getPosMapString() {
-           if (this.posMap == POS_MAP_TYPE_2) {
-              return new String("map2");
-           } else if (this.posMap == POS_MAP_TYPE_1) {
-              return new String("map1");
-           } else if (this.posMap == POS_MAP_TYPE_1_SHORT ) {
-              return new String("map1short");
-           } else if (this.posMap == POS_MAP_TYPE_3) {
-              return new String("map3");
-           } else {
-              return new String("no such map");
-           }
+	public String getPosMapString() {
+		if (this.posMap == POS_MAP_TYPE_2) {
+			return new String("map2");
+		} else if (this.posMap == POS_MAP_TYPE_1) {
+			return new String("map1");
+		} else if (this.posMap == POS_MAP_TYPE_1_SHORT) {
+			return new String("map1short");
+		} else if (this.posMap == POS_MAP_TYPE_3) {
+			return new String("map3");
+		} else {
+			return new String("no such map");
+		}
 	}
+
 	public void setPosMap(Map<String, int[]> map) {
 		this.posMap = (HashMap<String, int[]>) map;
 	}
@@ -472,7 +516,7 @@ public class PunchhPOSBarcodeGenerator {
 	}
 
 	private int[] getFullRLayout() {
-		//return concatArrays(getCheckNumberLayout(), getRandomLayout());
+		// return concatArrays(getCheckNumberLayout(), getRandomLayout());
 		return this.getPosMap().get(FULL_R_LAYOUT);
 	}
 
@@ -492,7 +536,11 @@ public class PunchhPOSBarcodeGenerator {
 		return POS_MAP_TYPE_3;
 
 	}
-	
+
+	public static String getVersion() {
+		return VERSION;
+	}
+
 	private static final String BARCODE_LENGTH = "BARCODE_LENGTH";
 	private static final String LOCATION_LAYOUT = "LOCATION_LAYOUT";
 	private static final String CHECKSUM_LAYOUT = "CHECKSUM_LAYOUT";
@@ -507,11 +555,14 @@ public class PunchhPOSBarcodeGenerator {
 	 **/
 	private static final Map<String, int[]> POS_MAP_TYPE_1 = new HashMap<>();
 
-	private static final int[] MAP_TYPE_1_CHECK_NUMBER_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28 };
+	private static final int[] MAP_TYPE_1_CHECK_NUMBER_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26,
+			28 };
 	private static final int[] MAP_TYPE_1_RANDOM_LAYOUT = { 30, 32, 34, 35, 36, 37, 38 };
-	private static final int[] MAP_TYPE_1_FULL_R_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 35, 36, 37, 38 };
+	private static final int[] MAP_TYPE_1_FULL_R_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30,
+			32, 34, 35, 36, 37, 38 };
 	private static final int[] MAP_TYPE_1_CHECKSUM_LAYOUT = { 1, 11, 17, 25 };
-	private static final int[] MAP_TYPE_1_LOCATION_LAYOUT = { 3, 5, 7, 9, 13, 15, 19, 21, 23, 27, 29, 31, 33 }; // Short Key
+	private static final int[] MAP_TYPE_1_LOCATION_LAYOUT = { 3, 5, 7, 9, 13, 15, 19, 21, 23, 27, 29, 31, 33 }; // Short
+																												// Key
 
 	static {
 		POS_MAP_TYPE_1.put(CHECK_NUMBER_LAYOUT, MAP_TYPE_1_CHECK_NUMBER_LAYOUT);
@@ -530,10 +581,11 @@ public class PunchhPOSBarcodeGenerator {
 
 	private static final int[] MAP_TYPE_1_SHORT_CHECK_NUMBER_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22 };
 	private static final int[] MAP_TYPE_1_SHORT_RANDOM_LAYOUT = { 24, 26, 28, 30, 32, 34, 35 };
-	private static final int[] MAP_TYPE_1_SHORT_FULL_R_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 35 };
+	private static final int[] MAP_TYPE_1_SHORT_FULL_R_LAYOUT = { 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28,
+			30, 32, 34, 35 };
 	private static final int[] MAP_TYPE_1_SHORT_CHECKSUM_LAYOUT = { 1, 11, 17, 25 };
-	private static final int[] MAP_TYPE_1_SHORT_LOCATION_LAYOUT = { 3, 5, 7, 9, 13, 15, 19, 21, 23, 27, 29, 31, 33 }; // Short Key
-	
+	private static final int[] MAP_TYPE_1_SHORT_LOCATION_LAYOUT = { 3, 5, 7, 9, 13, 15, 19, 21, 23, 27, 29, 31, 33 }; // Short
+																														// Key
 
 	static {
 		POS_MAP_TYPE_1_SHORT.put(CHECK_NUMBER_LAYOUT, MAP_TYPE_1_SHORT_CHECK_NUMBER_LAYOUT);
@@ -550,11 +602,14 @@ public class PunchhPOSBarcodeGenerator {
 	 **/
 	private static final Map<String, int[]> POS_MAP_TYPE_2 = new HashMap<>();
 
-	private static final int[] MAP_TYPE_2_CHECK_NUMBER_LAYOUT = { 0, 2, 4, 6, 8, 10, 13, 15, 16, 19, 20, 22, 23, 24, 26 };
+	private static final int[] MAP_TYPE_2_CHECK_NUMBER_LAYOUT = { 0, 2, 4, 6, 8, 10, 13, 15, 16, 19, 20, 22, 23, 24,
+			26 };
 	private static final int[] MAP_TYPE_2_RANDOM_LAYOUT = { 30, 32, 34, 35, 36, 37, 38 };
-	private static final int[] MAP_TYPE_2_FULL_R_LAYOUT = { 0, 2, 4, 6, 8, 10, 13, 15, 16, 19, 20, 22, 23, 24, 26, 30, 32, 34, 35, 36, 37, 38 };
+	private static final int[] MAP_TYPE_2_FULL_R_LAYOUT = { 0, 2, 4, 6, 8, 10, 13, 15, 16, 19, 20, 22, 23, 24, 26, 30,
+			32, 34, 35, 36, 37, 38 };
 	private static final int[] MAP_TYPE_2_CHECKSUM_LAYOUT = { 1, 12, 18, 27 };
-	private static final int[] MAP_TYPE_2_LOCATION_LAYOUT = { 3, 5, 7, 9, 11, 14, 17, 21, 25, 28, 29, 31, 33 }; // Short Key
+	private static final int[] MAP_TYPE_2_LOCATION_LAYOUT = { 3, 5, 7, 9, 11, 14, 17, 21, 25, 28, 29, 31, 33 }; // Short
+																												// Key
 
 	static {
 		POS_MAP_TYPE_2.put(CHECK_NUMBER_LAYOUT, MAP_TYPE_2_CHECK_NUMBER_LAYOUT);
@@ -571,11 +626,14 @@ public class PunchhPOSBarcodeGenerator {
 	 **/
 	private static final Map<String, int[]> POS_MAP_TYPE_3 = new HashMap<>();
 
-	private static final int[] MAP_TYPE_3_CHECK_NUMBER_LAYOUT = { 0, 12, 14, 6, 18, 10, 13, 25, 16, 19, 29, 22, 23, 24, 26 };
+	private static final int[] MAP_TYPE_3_CHECK_NUMBER_LAYOUT = { 0, 12, 14, 6, 18, 10, 13, 25, 16, 19, 29, 22, 23, 24,
+			26 };
 	private static final int[] MAP_TYPE_3_RANDOM_LAYOUT = { 30, 32, 34, 35, 36, 37, 38 };
-	private static final int[] MAP_TYPE_3_FULL_R_LAYOUT = { 0, 12, 14, 6, 18, 10, 13, 25, 16, 19, 29, 22, 23, 24, 26, 30, 32, 34, 35, 36, 37, 38 };															
+	private static final int[] MAP_TYPE_3_FULL_R_LAYOUT = { 0, 12, 14, 6, 18, 10, 13, 25, 16, 19, 29, 22, 23, 24, 26,
+			30, 32, 34, 35, 36, 37, 38 };
 	private static final int[] MAP_TYPE_3_CHECKSUM_LAYOUT = { 1, 2, 8, 27 };
-	private static final int[] MAP_TYPE_3_LOCATION_LAYOUT = { 3, 5, 7, 9, 11, 4, 17, 21, 15, 28, 20, 31, 33 }; // Short Key
+	private static final int[] MAP_TYPE_3_LOCATION_LAYOUT = { 3, 5, 7, 9, 11, 4, 17, 21, 15, 28, 20, 31, 33 }; // Short
+																												// Key
 
 	static {
 		POS_MAP_TYPE_3.put(CHECK_NUMBER_LAYOUT, MAP_TYPE_3_CHECK_NUMBER_LAYOUT);
@@ -596,29 +654,30 @@ public class PunchhPOSBarcodeGenerator {
 	 * @param barcode
 	 */
 	private void validateBarcode(long barcode) {
-		// int r_prime = output.get("random");
-		// int c_prime = output.get("checksum");
-
-		PunchhPOSBarcodeGenerator barcodeGenerator = new PunchhPOSBarcodeGenerator();
-		int location_short_key = barcodeGenerator.getLocationShortKey();
-
-		// WORKS
-		int decodedLocation = decode(getLocationLayout(), barcode);
-		assertFunction(location_short_key == decodedLocation,
-				String.format("%d must equal %d", decodedLocation, location_short_key));
-		debugLog("Encoded location value is " + location_short_key);
-
-		// BROKEN
-		int decodedCheckNumber = decode(getCheckNumberLayout(), barcode);
-		debugLog("Encoded check number value is " + getCheckNumber());
-		assertFunction(decodedCheckNumber == getCheckNumber(),
-				String.format("%d must equal %d", getCheckNumber(), decodedCheckNumber));
-
-		// int decodedRandomNumber = decode(RANDOM_LAYOUT, barcode);
+//		int r_prime = output.get("random");
+//		int c_prime = output.get("checksum");
+//
+//		PunchhPOSBarcodeGenerator barcodeGenerator = new PunchhPOSBarcodeGenerator();
+//		int location_short_key = barcodeGenerator.getLocationShortKey();
+//
+//		// WORKS
+//		int decodedLocation = decode(getLocationLayout(), barcode);
+//		assertFunction(location_short_key == decodedLocation,
+//				String.format("%d must equal %d", decodedLocation, location_short_key));
+//		debugLog("Encoded location value is " + location_short_key);
+//
+//		// BROKEN
+//		int decodedCheckNumber = decode(getCheckNumberLayout(), barcode);
+//		debugLog("Encoded check number value is " + getCheckNumber());
+//		assertFunction(decodedCheckNumber == getCheckNumber(),
+//				String.format("%d must equal %d", getCheckNumber(), decodedCheckNumber));
+//
+//		int decodedRandomNumber = decode(RANDOM_LAYOUT, barcode);
 	}
 
 	/**
 	 * DO NOT USE
+	 * 
 	 * @param map
 	 * @param barcode
 	 * @return
@@ -632,6 +691,7 @@ public class PunchhPOSBarcodeGenerator {
 
 	/**
 	 * DO NOT USE
+	 * 
 	 * @param map
 	 * @param barcode
 	 * @return
@@ -673,7 +733,7 @@ public class PunchhPOSBarcodeGenerator {
 		debugLog("Decoded value for given map is " + decodedValue);
 		return (int) decodedValue;
 	}
-	
+
 	/**
 	 * 
 	 * @param condition
