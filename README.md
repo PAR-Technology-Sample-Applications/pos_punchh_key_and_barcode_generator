@@ -4,11 +4,11 @@ This repository contains the code for the Punchh Barcode generator. Each barcode
 
 ## class PunchhPOSBarcodeGenerator
 
-This is the class which implements the code which generates the POS barcode. 
+This is the class which implements the code which generates the Punch Key, which the integration uses to generate a EAN-13 parity byte and generate a full POS barcode. 
 
-The function `PunchPOSBarCodeGenerator::generateBarcode()`  generates bar codes. There are also other public and private methods in this class which help use this main function. 
+The function `PunchPOSBarCodeGenerator::generateBarcode()`  generates 11 or 12 byte bar codes (without the parity byte). There are also other public and private methods in this class which help use this main function. 
 
-The code is well documented and shows step by step how to generate the data for the barcode, and how to use the map to distribute it into the 40-bit barcode. 
+The code is well documented and shows step by step how to generate the data for the barcode, and how to use the map to distribute it into the 40-bit barcode (without the EAN-13 parity byte). 
 
 
 # Program Structure
