@@ -4,8 +4,8 @@ WORKDIR /app
 
 COPY ./java/* /app/
 
-RUN javac PunchhPOSBarcodeGenerator.java
+RUN javac POSPunchhKeyAndBarcodeGenerator.java
 
-ENTRYPOINT ["java", "PunchhPOSBarcodeGenerator"]
+ENTRYPOINT ["java", "POSPunchhKeyAndBarcodeGenerator"]
 
 
