@@ -1,6 +1,6 @@
-# PAR Punchh Key and Barcode Generator
+# PAR POS Punchh Key and Barcode Generator
 
-This repository contains the code for the PAR Punchh Key and  Barcode generator. Each Punchh key or barcode represents a fully paid receipt of the restaurant, and its generation is triggered by the Point of Sale (POS) system. These Punchh keys or barcodes enable users of the Punchh API to execute proper Punchh checkins for a Punchh POS integration.
+This repository contains the code for the PAR POS Punchh Key and  Barcode generator. Each Punchh key or barcode represents a fully paid receipt of the restaurant, and its generation is triggered by the Point of Sale (POS) system. These Punchh keys or barcodes enable users of the Punchh API to execute proper Punchh checkins for a Punchh POS integration.
 
 ## class POSPunchhKeyAndBarcodeGenerator
 
