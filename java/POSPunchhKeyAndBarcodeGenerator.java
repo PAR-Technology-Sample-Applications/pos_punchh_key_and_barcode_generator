@@ -96,11 +96,11 @@ public class POSPunchhKeyAndBarcodeGenerator {
 		System.out.println("  Punchh Key (without parity bit) is: 582400804908");
 
 		System.out.println("\nThese are the commands which can be used:");
-		System.out.println("   set check <check number> - set the check number. e.g. set check 55678 ");
-		System.out.println("   set shortkey <short key> - set the location short key. e.g. set shortkey 3179 ");
+		System.out.println("   set check <check number> - Set the check number. e.g. set check 55678 ");
+		System.out.println("   set shortkey <short key> - Set the location short key. e.g. set shortkey 3179 ");
 		System.out.println(
-				"   set map <punchh key map> - set the Punchh Key map to one of map1, map1short, map2, or map3");
-		System.out.println("   set salt <number> - set the salt to a number. e.g. set salt 12345. If number is blank, then the default salt is used ");
+				"   set map <punchh key map> - Set the Punchh Key map to one of map1, map1short, map2, or map3");
+		System.out.println("   set salt <number> - Set the salt to a number. e.g. set salt 12345. If number is blank, then the default salt is used ");
 		System.out.println(
 				"   generate <number> - Generate set Punchh Key(s) with the current configuration, and increasing check numbers ");
 		System.out.println("   get config  - Get the current Punchh Key generator configuration parameters set");
@@ -175,11 +175,11 @@ public class POSPunchhKeyAndBarcodeGenerator {
 				}
 			} else if (splitCommand[0].equals("help")) {
 				System.out.println("These are the commands which can be used:");
-				System.out.println("   set check <check number> - set the check number. e.g. set check 55678 ");
-				System.out.println("   set shortkey <short key> - set the location short key. e.g. set shortkey 3179 ");
+				System.out.println("   set check <check number> - Set the check number. e.g. set check 55678 ");
+				System.out.println("   set shortkey <short key> - Set the location short key. e.g. set shortkey 3179 ");
 				System.out.println(
-						"   set map <Punchh Key map>    - set the Punchh Key map to one of map1, map1short, map2, or map3");
-				System.out.println("   set salt <number> - set the salt to a number. e.g. set salt 12345. If number is blank, then the default salt is used ");
+						"   set map <Punchh Key map>    - Set the Punchh Key map to one of map1, map1short, map2, or map3");
+				System.out.println("   set salt <number> - Set the salt to a number. e.g. set salt 12345. If number is blank, then the default salt is used ");
 				System.out.println(
 						"   generate <number> - Generate set Punchh Key(s) with the current configuration, and increasing check numbers ");
 				System.out.println("   get config  - Get the current Punchh Key generator configuration parameters set");
