@@ -165,6 +165,8 @@ public class POSPunchhKeyAndBarcodeGenerator {
 							+ "\n   map:"
 							+ punchhKeyAndBarcodeGenerator.getPosMapString() + "\n   salt: " + punchhKeyAndBarcodeGenerator.getSalt() + "\n Punchh Key (without parity bit) is: "
 							+ punchhKeyAndBarcodeGenerator.generatePunchhKey()+"\n");
+					String punchhKey=punchhKeyAndBarcodeGenerator.generatePunchhKey();
+					System.out.println("\n barcode: " +punchhKeyAndBarcodeGenerator.generateEAN13Barcode(punchhKey));
 				}
 
 			} else if ((splitCommand[0].equals("debug")) && (splitCommand.length > 1)) {
@@ -305,8 +307,17 @@ public class POSPunchhKeyAndBarcodeGenerator {
 	 * Currently not supported
 	 * @return
 	 */
-	String generateEAN13Barcode() {
-		return "";
+	String generateEAN13Barcode(String barcode) {
+		int s = 0;
+		for (int i = 0; i < 12; i++) {
+			int c = Character.getNumericValue(barcode.charAt(i));
+			s += c * ( i%2 == 0? 1: 3);
+		}
+		s = (10 - s % 10) % 10;
+		barcode += s;
+		return barcode;
+
+
 	}
 
 	public static void debugLog(String log) {
