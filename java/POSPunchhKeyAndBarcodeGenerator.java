@@ -86,7 +86,8 @@ public class POSPunchhKeyAndBarcodeGenerator {
 		System.out.println("    shortkey: 6979");
 		System.out.println("    map: map1");
 		System.out.println("    salt: 19846");
-		System.out.println("  Punchh Key (without parity bit) is: 582400802859\n");
+		System.out.println("  Punchh Key (without parity bit) is: 582400802859");
+		System.out.println("  EAN-13 Barcode / QRCode is: 5824008049081\n");
 
 		System.out.println("For check: 22786");
 		System.out.println("  Config:");
@@ -94,6 +95,7 @@ public class POSPunchhKeyAndBarcodeGenerator {
 		System.out.println("    map: map1");
 		System.out.println("    salt: 19846");
 		System.out.println("  Punchh Key (without parity bit) is: 582400804908");
+		System.out.println("  EAN-13 Barcode / QRCode is: 5824008049084");
 
 		System.out.println("\nThese are the commands which can be used:");
 		System.out.println("   set check <check number> - Set the check number. e.g. set check 55678 ");
@@ -164,9 +166,9 @@ public class POSPunchhKeyAndBarcodeGenerator {
 					System.out.println("For check: "+ punchhKeyAndBarcodeGenerator.getCheckNumber()+ "\n Config: \n   shortkey: " + String.valueOf(punchhKeyAndBarcodeGenerator.getLocationShortKey())
 							+ "\n   map:"
 							+ punchhKeyAndBarcodeGenerator.getPosMapString() + "\n   salt: " + punchhKeyAndBarcodeGenerator.getSalt() + "\n Punchh Key (without parity bit) is: "
-							+ punchhKeyAndBarcodeGenerator.generatePunchhKey()+"\n");
+							+ punchhKeyAndBarcodeGenerator.generatePunchhKey());
 					String punchhKey=punchhKeyAndBarcodeGenerator.generatePunchhKey();
-					System.out.println("\n barcode: " +punchhKeyAndBarcodeGenerator.generateEAN13Barcode(punchhKey));
+					System.out.println("EAN-13 Barcode / QRCode is: " +punchhKeyAndBarcodeGenerator.generateEAN13Barcode(punchhKey)+"\n ");
 				}
 
 			} else if ((splitCommand[0].equals("debug")) && (splitCommand.length > 1)) {
@@ -308,6 +310,10 @@ public class POSPunchhKeyAndBarcodeGenerator {
 	 * @return
 	 */
 	String generateEAN13Barcode(String barcode) {
+
+		 if(barcode.length()<12){
+			 barcode="0"+barcode;
+		 }
 		int s = 0;
 		for (int i = 0; i < 12; i++) {
 			int c = Character.getNumericValue(barcode.charAt(i));
