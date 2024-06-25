@@ -87,7 +87,7 @@ public class POSPunchhKeyAndBarcodeGenerator {
 		System.out.println("    map: map1");
 		System.out.println("    salt: 19846");
 		System.out.println("  Punchh Key (without parity bit) is: 582400802859");
-		System.out.println("  EAN-13 Barcode / QRCode is: 5824008049081\n");
+		System.out.println("  EAN-13 barcode for printing as QRCode is: 5824008028591\n");
 
 		System.out.println("For check: 22786");
 		System.out.println("  Config:");
@@ -95,7 +95,7 @@ public class POSPunchhKeyAndBarcodeGenerator {
 		System.out.println("    map: map1");
 		System.out.println("    salt: 19846");
 		System.out.println("  Punchh Key (without parity bit) is: 582400804908");
-		System.out.println("  EAN-13 Barcode / QRCode is: 5824008049084");
+		System.out.println("  EAN-13 barcode for printing as QRCode is: 5824008049084");
 
 		System.out.println("\nThese are the commands which can be used:");
 		System.out.println("   set check <check number> - Set the check number. e.g. set check 55678 ");
@@ -168,7 +168,7 @@ public class POSPunchhKeyAndBarcodeGenerator {
 							+ punchhKeyAndBarcodeGenerator.getPosMapString() + "\n   salt: " + punchhKeyAndBarcodeGenerator.getSalt() + "\n Punchh Key (without parity bit) is: "
 							+ punchhKeyAndBarcodeGenerator.generatePunchhKey());
 					String punchhKey=punchhKeyAndBarcodeGenerator.generatePunchhKey();
-					System.out.println("EAN-13 Barcode / QRCode is: " +punchhKeyAndBarcodeGenerator.generateEAN13Barcode(punchhKey)+"\n ");
+					System.out.println(" EAN-13 barcode for printing as QRCode is: " +punchhKeyAndBarcodeGenerator.generateEAN13Barcode(punchhKey)+"\n ");
 				}
 
 			} else if ((splitCommand[0].equals("debug")) && (splitCommand.length > 1)) {
@@ -310,10 +310,9 @@ public class POSPunchhKeyAndBarcodeGenerator {
 	 * @return
 	 */
 	String generateEAN13Barcode(String barcode) {
-
-		 if(barcode.length()<12){
-			 barcode="0"+barcode;
-		 }
+		while (barcode.length()<12){
+			barcode="0"+barcode;
+		}
 		int s = 0;
 		for (int i = 0; i < 12; i++) {
 			int c = Character.getNumericValue(barcode.charAt(i));
@@ -322,7 +321,6 @@ public class POSPunchhKeyAndBarcodeGenerator {
 		s = (10 - s % 10) % 10;
 		barcode += s;
 		return barcode;
-
 
 	}
 
