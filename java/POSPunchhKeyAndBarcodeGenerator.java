@@ -7,6 +7,7 @@ import java.util.Scanner;
  * 
  * @author Rahul Aurora (PAR Punchh)
  * @author Jay Godse (PAR Punchh)
+ * @author Sonali Banerjee (PAR Punchh)
  * 
  * This application generates POS 'Punchh Key' without a parity digit. 
  * Currently, EAN-13 barcode generation is not supported.
@@ -20,7 +21,7 @@ import java.util.Scanner;
  * Copyright © 2024 PAR Technology Corporation. All rights reserved.
  */
 public class POSPunchhKeyAndBarcodeGenerator {
-	private final static String VERSION = "v2024.05.03";
+	private final static String VERSION = "v2024.06.26";
 	private int locationShortKey;
 	private long checkNumber;
 	private long salt;
@@ -86,7 +87,7 @@ public class POSPunchhKeyAndBarcodeGenerator {
 		System.out.println("    shortkey: 6979");
 		System.out.println("    map: map1");
 		System.out.println("    salt: 19846");
-		System.out.println("  Punchh Key (without parity bit) is: 582400802859");
+		System.out.println("  Punchh Key (without parity digit) is:        582400802859");
 		System.out.println("  EAN-13 Barcode (for printing as QR Code) is: 5824008028591\n");
 
 		System.out.println("For check: 22786");
@@ -94,7 +95,7 @@ public class POSPunchhKeyAndBarcodeGenerator {
 		System.out.println("    shortkey: 6979");
 		System.out.println("    map: map1");
 		System.out.println("    salt: 19846");
-		System.out.println("  Punchh Key (without parity bit) is: 582400804908");
+		System.out.println("  Punchh Key (without parity digit) is:        582400804908");
 		System.out.println("  EAN-13 Barcode (for printing as QR Code) is: 5824008049084");
 
 		System.out.println("\nThese are the commands which can be used:");
@@ -165,7 +166,7 @@ public class POSPunchhKeyAndBarcodeGenerator {
 					punchhKeyAndBarcodeGenerator.setCheckNumber(initialCheckNumber + i);
 					System.out.println("For check: "+ punchhKeyAndBarcodeGenerator.getCheckNumber()+ "\n Config: \n   shortkey: " + String.valueOf(punchhKeyAndBarcodeGenerator.getLocationShortKey())
 							+ "\n   map:"
-							+ punchhKeyAndBarcodeGenerator.getPosMapString() + "\n   salt: " + punchhKeyAndBarcodeGenerator.getSalt() + "\n Punchh Key (without parity bit) is: "
+							+ punchhKeyAndBarcodeGenerator.getPosMapString() + "\n   salt: " + punchhKeyAndBarcodeGenerator.getSalt() + "\n Punchh Key (without parity digit) is:        "
 							+ punchhKeyAndBarcodeGenerator.generatePunchhKey());
 					String punchhKey=punchhKeyAndBarcodeGenerator.generatePunchhKey();
 					System.out.println(" EAN-13 Barcode (for printing as QR Code) is: " +punchhKeyAndBarcodeGenerator.generateEAN13Barcode(punchhKey)+"\n ");
