@@ -318,21 +318,23 @@ public class POSPunchhKeyAndBarcodeGenerator {
 	}
 	
 	/**
-	 * Generates an EAN-13 barcode from an 11 or 12 digit Punchh key. 
+	 * Generates and returns an EAN-13 barcode from an 11 or 12 digit Punchh key. 
+	 * @param punchh_key
 	 * @return String
 	 */
-	String generateEAN13Barcode(String barcode) {
-		while (barcode.length()<12){
-			barcode="0"+barcode;
+	String generateEAN13Barcode(String punchh_key) {
+		String returned_barcode;
+		while (punchh_key.length() < 12){
+			punchh_key = "0" + punchh_key;
 		}
-		int s = 0;
-		for (int i = 0; i < 12; i++) {
-			int c = Character.getNumericValue(barcode.charAt(i));
-			s += c * ( i%2 == 0? 1: 3);
+		int parity_digit = 0;
+		for (int punchh_key_character_index = 0; punchh_key_character_index < 12; punchh_key_character_index++) {
+			int punchh_key_character = Character.getNumericValue(punchh_key.charAt(punchh_key_character_index));
+			parity_digit += punchh_key_character * ( punchh_key_character_index%2 == 0 ? 1: 3);
 		}
-		s = (10 - s % 10) % 10;
-		barcode += s;
-		return barcode;
+		parity_digit = (10 - parity_digit % 10) % 10;
+		returned_barcode = punchh_key + parity_digit;
+		return returned_barcode;
 
 	}
 
