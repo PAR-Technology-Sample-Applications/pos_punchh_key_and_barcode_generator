@@ -323,19 +323,19 @@ public class POSPunchhKeyAndBarcodeGenerator {
 	 * @return String
 	 */
 	String generateEAN13Barcode(String punchh_key) {
-		String returned_barcode;
-		while (punchh_key.length() < 12){
-			punchh_key = "0" + punchh_key;
+		StringBuffer returned_barcode_buffer = new StringBuffer();
+		while (punchh_key.length() + returned_barcode_buffer.length() < 12){
+			returned_barcode_buffer.append(0);
 		}
+		returned_barcode_buffer.append(punchh_key);
 		int parity_digit = 0;
-		for (int punchh_key_character_index = 0; punchh_key_character_index < 12; punchh_key_character_index++) {
-			int punchh_key_character = Character.getNumericValue(punchh_key.charAt(punchh_key_character_index));
-			parity_digit += punchh_key_character * ( punchh_key_character_index%2 == 0 ? 1: 3);
+		for (int barcode_character_index = 0; barcode_character_index < 12; barcode_character_index++) {
+			int punchh_key_character = Character.getNumericValue(returned_barcode_buffer.charAt(barcode_character_index));
+			parity_digit += punchh_key_character * ( barcode_character_index%2 == 0 ? 1: 3);
 		}
 		parity_digit = (10 - parity_digit % 10) % 10;
-		returned_barcode = punchh_key + parity_digit;
-		return returned_barcode;
-
+		returned_barcode_buffer.append(parity_digit);
+		return returned_barcode_buffer.toString();
 	}
 
 	public static void debugLog(String log) {
