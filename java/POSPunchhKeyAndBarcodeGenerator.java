@@ -28,7 +28,7 @@ import java.util.Scanner;
  * Copyright © 2024 PAR Technology Corporation. All rights reserved.
  */
 public class POSPunchhKeyAndBarcodeGenerator {
-	private final static String VERSION = "v2024.06.26";
+	private final static String VERSION = "v2024.06.30";
 	private int locationShortKey;
 	private long checkNumber;
 	private long salt;
