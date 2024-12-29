@@ -1,0 +1,9 @@
+# Dockerfile.python
+#
+# If you want to run this without docker-compose, do the following in the directory
+# top directory of the repo. 
+FROM python:3.12
+RUN apt update &&  apt install sqlite3 && pip install requests && pip install pytimedinput
+COPY ./python/* /app/
+CMD ["python", "/app/pos_punchh_key_and_barcode_generator.py"]
+#CMD ["/bin/bash"]
