@@ -24,15 +24,24 @@ This program has the following files:
 
 As a prerequisite, Docker must be installed on your computer. 
 
-After downloading the program files and decompressing them into the folder structure, go to the top of that file tree. e.g.  `~/code/pos_punchh_key_and_barcode_generator` do the following:
+After downloading the program files and decompressing them into the folder structure, go to the top of that file tree. e.g.  `~/code/pos_punchh_key_and_barcode_generator` do the following if you want to run the Java version. 
 
-```
+```bash
 cd ~/code/pos_punchh_key_and_barcode_generator
 
-docker build -t punchh/pos_punchh_key_and_barcode_generator -f Dockerfile.javalang .
+docker build -t punchh/pos_punchh_key_and_barcode_generator_java -f Dockerfile.javalang .
 
-docker run -i --rm  punchh/pos_punchh_key_and_barcode_generator
+docker run -i --rm  punchh/pos_punchh_key_and_barcode_generator_java
 
+```
+
+Do the following if you want to run the Python version:
+```bash
+cd ~/code/pos_punchh_key_and_barcode_generator
+
+docker build -t punchh/pos_punchh_key_and_barcode_generator_python -f Dockerfile.python .
+
+docker run -i --rm  punchh/pos_punchh_key_and_barcode_generator_python
 ```
 The first command goes to the correct directory, the second command builds the docker image, and the third command runs the program. 
 
