@@ -1,12 +1,14 @@
-#FROM openjdk:8
+# Dockerfile.javalang
+# Copyright © 2026, PAR Technology Incorporated
+# This application is distributable under the terms of O'Saasy License.
+# See LICENSE.txt at the top of the repository or the license template at
+# http://www.osaasy.dev
+#
+# If you want to run this without docker-compose, do the following in the directory
+# top directory of the repo. 
+
 FROM eclipse-temurin:25
-
 WORKDIR /app
-
 COPY ./java/* /app/
-
 RUN javac POSPunchhKeyAndBarcodeGenerator.java
-
 ENTRYPOINT ["java", "POSPunchhKeyAndBarcodeGenerator"]
-
-

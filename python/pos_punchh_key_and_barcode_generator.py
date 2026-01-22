@@ -1,3 +1,8 @@
+# pos_punchh_key_and_barcode_generator.py
+# Copyright © 2026, PAR Technology Incorporated
+# This application is distributable under the terms of O'Saasy License.
+# See LICENSE.txt at the top of the repository or the license template at
+# http://www.osaasy.dev
 
 from datetime import datetime
 import random

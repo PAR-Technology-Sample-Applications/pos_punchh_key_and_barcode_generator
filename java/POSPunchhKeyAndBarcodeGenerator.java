@@ -1,3 +1,9 @@
+/** Dockerfile.javalang
+* Copyright © 2026, PAR Technology Incorporated
+* This application is distributable under the terms of O'Saasy License.
+* See LICENSE.txt at the top of the repository or the license template at
+* http://www.osaasy.dev
+**/
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
