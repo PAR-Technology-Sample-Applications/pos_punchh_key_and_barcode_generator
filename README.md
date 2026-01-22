@@ -55,4 +55,3 @@ The program is interactive, and there is a "help" command to show which commands
 3. Use the class `POSPunchhKeyAndBarcodeGenerator` in your program. 
 4. The function `public static void main()` from step 2 shows how to use the class. 
 
-Test
